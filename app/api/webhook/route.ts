@@ -4,26 +4,87 @@ import { NextResponse } from "next/server";
 
 
 export async function POST(request: Request) {
-  try { 
+  try {
     await dbConnect();
 
-    const data = await request.json();
+    const data = await request.json().catch(() => ({}));
+    console.log("Received webhook data:", data);
 
-    const { reference, status } = data;
-    console.log('Received webhook data:', data);
+    const event = data.event || request.headers.get("x-webhook-event");
 
-    // if (!transaction_id || !status) {
-    //   return NextResponse.json({ error: "Missing transaction_id or status" }, { status: 400 });
-    // }
+    if (event === "webhook.test") {
+      return NextResponse.json({ success: true, message: "Webhook test received" });
+    }
 
+    if (event === "balance.low") {
+      return NextResponse.json({ success: true, message: "Low balance notification received" });
+    }
 
-    const order = await Order.findOneAndUpdate(
-      { transaction_id: reference, },
-      { status: status.toLowerCase() }
-    );
-    console.log('order found', order)
-    return NextResponse.json({ received: true });
+    // Process single or legacy format
+    const reference = data.reference || data.orderId || data.order_code;
+    const status = data.status;
 
+    if (reference && status) {
+      const incomingStatus = String(status).toLowerCase();
+      let normalizedStatus: "pending" | "delivered" | "failed" | "reversed" = "pending";
+
+      if (["processed", "delivered", "completed", "success", "successful"].includes(incomingStatus)) {
+        normalizedStatus = "delivered";
+      } else if (["failed", "canceled", "cancelled", "rejected", "unsuccessful"].includes(incomingStatus)) {
+        normalizedStatus = "failed";
+      } else if (["reversed", "refunded"].includes(incomingStatus)) {
+        normalizedStatus = "reversed";
+      }
+
+      const order = await Order.findOne({
+        $or: [
+          { transaction_id: reference },
+          { transaction_id: `Paid_${reference}` },
+          { transactionId: reference },
+        ],
+      });
+
+      if (order) {
+        const previousStatus = order.status;
+        order.status = normalizedStatus;
+        await order.save();
+        console.log(`Order [${order._id}] status updated to [${normalizedStatus}] via webhook`);
+      }
+    }
+
+    // Process bulk items if present
+    if (data.type === "bulk" && Array.isArray(data.items)) {
+      for (const item of data.items) {
+        const itemRef = item.orderId || item.reference || item.order_code;
+        if (!itemRef || !item.status) continue;
+
+        const incomingStatus = String(item.status).toLowerCase();
+        let normalizedStatus: "pending" | "delivered" | "failed" | "reversed" = "pending";
+
+        if (["processed", "delivered", "completed", "success", "successful"].includes(incomingStatus)) {
+          normalizedStatus = "delivered";
+        } else if (["failed", "canceled", "cancelled", "rejected", "unsuccessful"].includes(incomingStatus)) {
+          normalizedStatus = "failed";
+        } else if (["reversed", "refunded"].includes(incomingStatus)) {
+          normalizedStatus = "reversed";
+        }
+
+        const order = await Order.findOne({
+          $or: [
+            { transaction_id: itemRef },
+            { transaction_id: `Paid_${itemRef}` },
+            { transactionId: itemRef },
+          ],
+        });
+
+        if (order) {
+          order.status = normalizedStatus;
+          await order.save();
+        }
+      }
+    }
+
+    return NextResponse.json({ received: true, success: true });
   } catch (error) {
     console.error("Webhook error:", error);
     return NextResponse.json({ error: "Webhook error" }, { status: 500 });

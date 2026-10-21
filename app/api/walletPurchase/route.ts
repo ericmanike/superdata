@@ -96,7 +96,7 @@ export async function POST(req: Request) {
       bundleName: bundleName,
       price: realPrice,
       phoneNumber: phoneNumber,
-      status: "pending",
+      status: "processing",
     });
 
     // Fetch active provider setting ('dakazina' or 'adhGroup')
