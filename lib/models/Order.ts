@@ -8,7 +8,7 @@ export interface IOrder extends Document {
     price: number;
     phoneNumber: string;
 
-    status: 'pending' | 'delivered' | 'failed' | 'reversed';
+    status: 'pending' | 'delivered' | 'failed' | 'reversed' | 'processing';
     transactionId?: string; // External or generated ID
     createdAt: Date;
     updatedAt: Date;
@@ -23,8 +23,8 @@ const OrderSchema = new Schema<IOrder>(
         phoneNumber: { type: String, required: true },
         status: {
             type: String,
-            enum: ['pending', 'delivered', 'failed', 'reversed'],
-            default: 'pending'
+            enum: ['pending', 'delivered', 'failed', 'reversed', 'processing'],
+            default: 'processing'
         },
         transactionId: { type: String },
     },
