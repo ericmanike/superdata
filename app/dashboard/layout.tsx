@@ -258,15 +258,12 @@ export default function DashboardLayout({
 
         <button 
           onClick={handleLogout}
-          className="mt-6 flex w-full items-center justify-between rounded-2xl bg-white/10 px-4 py-3.5 text-base font-semibold text-white hover:bg-white/20"
+          className="mt-6 flex w-full items-center rounded-2xl bg-white/10 px-4 py-3.5 text-base font-semibold text-white hover:bg-white/20 transition cursor-pointer"
         >
-          <div className="flex items-center">
-            <IconWrapper>
-              <LogOut size={18} />
-            </IconWrapper>
-            Logout
-          </div>
-          <span className="text-sm text-slate-100">Shift+L</span>
+          <IconWrapper>
+            <LogOut size={18} />
+          </IconWrapper>
+          Logout
         </button>
       </aside>
 
