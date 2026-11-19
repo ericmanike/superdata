@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/lib/mongoose";
 import User from "@/lib/models/User";
 import Transaction from "@/lib/models/Transaction";
+import Setting from "@/lib/models/Setting";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 
@@ -31,8 +32,9 @@ export async function POST(req: NextRequest) {
     }
 
 
-    // 2. Wallet Balance Upgrade Option (Standard Upgrade Fee: 30 GHS)
-    const UPGRADE_FEE = 30;
+    // 2. Wallet Balance Upgrade Option (Configurable Upgrade Fee: default 30 GHS)
+    const feeSetting = await Setting.findOne({ key: "agentUpgradeFee" });
+    const UPGRADE_FEE = feeSetting && !isNaN(Number(feeSetting.value)) ? Number(feeSetting.value) : 30;
     const currentBalance = user.walletBalance || 0;
 
     if (currentBalance >= UPGRADE_FEE) {

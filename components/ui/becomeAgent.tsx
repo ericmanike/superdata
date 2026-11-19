@@ -1,8 +1,7 @@
 'use client'
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 
 import { useSession } from 'next-auth/react'
-import { useEffect } from 'react'
 import { formatCurrency } from '@/lib/utils'
 
 import { toast } from 'react-toastify'
@@ -31,6 +30,7 @@ function BecomeAgent({ className, children }: BecomeAgentProps) {
 
     const { data: session } = useSession()
     const { update } = useSession()
+    const [fee, setFee] = useState<number>(30)
 
     const loadPaystackScript = () => {
         const script = document.createElement('script')
@@ -41,6 +41,10 @@ function BecomeAgent({ className, children }: BecomeAgentProps) {
 
     useEffect(() => {
         loadPaystackScript()
+        fetch('/api/agent-price')
+            .then(r => r.json())
+            .then(d => { if (d.price !== undefined) setFee(Number(d.price)); })
+            .catch(() => {});
     }, [])
 
     const handleUpgrade = async () => {
@@ -88,7 +92,7 @@ function BecomeAgent({ className, children }: BecomeAgentProps) {
         >
             {session?.user?.role === 'agent' 
                 ? 'You are now an Agent' 
-                : (children || `Upgrade to an Agent ${formatCurrency(30)}`)
+                : (children || `Upgrade to an Agent ${formatCurrency(fee)}`)
             }
         </button>
 

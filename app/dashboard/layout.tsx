@@ -23,10 +23,12 @@ import {
   Users,
   Landmark,
   LayoutDashboard,
-  Tag
+  Tag,
+  Store
 } from "lucide-react";
 import TopUpWallet from "@/components/ui/topUpwallet";
 import { signOut, useSession } from "next-auth/react";
+import { DashboardProvider } from "./DashboardContext";
 
 type NavItem = {
   label: string;
@@ -39,6 +41,7 @@ const userNavItems: NavItem[] = [
   { label: "Buy Data", href: "/dashboard/buy-data", icon: Zap },
   { label: "Wallet", href: "/dashboard/wallet", icon: Wallet },
   { label: "My Orders", href: "/dashboard/orders", icon: ShoppingBag },
+  { label: "Agent Store", href: "/dashboard/store", icon: Store },
   { label: "Premium Agent", href: "/dashboard/premium-agent", icon: Sparkles },
   { label: "Profile", href: "/dashboard/profile", icon: User },
   { label: "Support", href: "/dashboard/support", icon: Headset },
@@ -50,6 +53,7 @@ const adminNavItems: NavItem[] = [
   { label: " All Orders", href: "/dashboard/admin/orders", icon: ShoppingBag },
   { label: " All Transactions", href: "/dashboard/admin/transactions", icon: Landmark },
   { label: "Manage Users", href: "/dashboard/admin/users", icon: Users },
+  { label: "Manage Stores", href: "/dashboard/admin/stores", icon: Store },
   { label: "ADH Group Offers", href: "/dashboard/admin/adh-offers", icon: Tag },
 ];
 
@@ -302,7 +306,9 @@ export default function DashboardLayout({
         </header>
 
         <main className="flex-1 bg-gray-300 px-4 py-6 md:px-8 min-w-0 max-w-full">
-          {children}
+          <DashboardProvider>
+            {children}
+          </DashboardProvider>
         </main>
       </div>
     </div>

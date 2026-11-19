@@ -1,4 +1,5 @@
 "use client";
+import React, { useState, useEffect } from "react";
 import BecomeAgent from "@/components/ui/becomeAgent";
 import { useSession } from "next-auth/react";
 import { CheckCircle } from "lucide-react";
@@ -6,6 +7,16 @@ import { CheckCircle } from "lucide-react";
 export default function PremiumAgentPage() {
   const { data: session } = useSession()
   const isAgent = session?.user?.role === 'agent'
+  const [fee, setFee] = useState<number>(30);
+
+  useEffect(() => {
+    fetch("/api/agent-price")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.price !== undefined) setFee(Number(d.price));
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="space-y-6 text-slate-900">
@@ -44,7 +55,7 @@ export default function PremiumAgentPage() {
                     <path d="M5 18h14v1H5z" />
                 </svg>
             )}
-            Upgrade now - ₵30
+            Upgrade now - ₵{fee}
           </BecomeAgent>
         </div>
     </div>

@@ -57,26 +57,10 @@ export default function SupportPage() {
               target="_blank"
               className="mt-6 inline-flex items-center justify-center rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-white transition hover:bg-emerald-600 shadow-md shadow-emerald-200"
             >
-              Start chat
+              Chat with us on Whatsapp
             </a>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="text-lg font-semibold text-slate-900 leading-none">Support Hours</h2>
-            <p className="mt-4 text-sm text-slate-600">
-              Our team is available to assist you during the following times:
-            </p>
-            <div className="mt-6 space-y-3">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-500">Mon - Fri</span>
-                <span className="font-bold text-slate-900">8:00 AM - 10:00 PM</span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-500">Sat - Sun</span>
-                <span className="font-bold text-slate-900">9:00 AM - 8:00 PM</span>
-              </div>
-            </div>
-          </div>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

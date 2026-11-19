@@ -7,11 +7,11 @@ import {
   Package, 
   ShoppingBag, 
   Users, 
-  RefreshCw,
-  ShieldCheck,
+
   Activity,
-  CheckCircle2,
-  Zap
+
+  Zap,
+  Store
 } from "lucide-react";
 import type { Bundle, Order, User as MockUser } from "@/lib/mockData";
 
@@ -32,6 +32,7 @@ export default function AdminPage() {
   const [bundles, setBundles] = useState<Bundle[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [stores, setStores] = useState<any[]>([]);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [dakaziBalance, setDakaziBalance] = useState<any>(null);
   const [adhBalance, setAdhBalance] = useState<any>(null);
@@ -92,15 +93,17 @@ export default function AdminPage() {
   async function refreshAll() {
     setStatus({ kind: "loading", message: "Updating overview data..." });
     try {
-      const [usersData, bundlesData, ordersData] = await Promise.all([
+      const [usersData, bundlesData, ordersData, storesData] = await Promise.all([
         api<User[]>("/api/users").catch(() => []),
         api<any[]>("/api/bundles").catch(() => []),
         api<Order[]>("/api/orders").catch(() => []),
+        api<any[]>("/api/admin/stores").catch(() => []),
       ]);
 
       setUsers(usersData);
       setBundles(bundlesData);
       setOrders(ordersData);
+      setStores(storesData);
       setStatus({ kind: "idle" });
     } catch (err: any) {
       console.error("Admin refresh error:", err);
@@ -126,7 +129,6 @@ export default function AdminPage() {
     }
   };
 
-  const adminWallet = users.find(u => u.id === session?.user?.id)?.walletBalance?.toFixed(2) || "0.00";
   const pendingOrdersCount = orders.filter((o) => o.status !== "Delivered").length;
   const totalVolumeOrders = orders.reduce((sum, o) => sum + (o.amount || 0), 0);
 
@@ -154,7 +156,7 @@ export default function AdminPage() {
       </div>
 
       {/* Main Dashboard Stats Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 grid-cols-2 md:grid-cols-3 ">
         {/* Total Users */}
         <Link
           href="/dashboard/admin/users"
@@ -212,21 +214,23 @@ export default function AdminPage() {
           </div>
         </Link>
 
-        {/* Pending Fulfillment */}
+     
+
+        {/* Agent Stores */}
         <Link
-          href="/dashboard/admin/orders"
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-md hover:border-rose-200 flex flex-col justify-between"
+          href="/dashboard/admin/stores"
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-md hover:border-amber-200 flex flex-col justify-between"
         >
           <div className="flex items-center justify-between text-slate-500">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Pending Orders</p>
-            <div className="p-2 rounded-xl bg-rose-50 text-rose-600">
-              <Activity size={18} />
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Agent Stores</p>
+            <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
+              <Store size={18} />
             </div>
           </div>
           <div className="mt-4">
-            <p className="text-3xl font-black text-slate-900">{pendingOrdersCount}</p>
-            <p className="text-[11px] text-rose-700 font-bold mt-2 flex items-center gap-1">
-              Process Orders &rarr;
+            <p className="text-3xl font-black text-slate-900">{stores.length}</p>
+            <p className="text-[11px] text-amber-700 font-bold mt-2 flex items-center gap-1">
+              Manage Stores &rarr;
             </p>
           </div>
         </Link>
@@ -245,14 +249,10 @@ export default function AdminPage() {
             </header>
 
             <div className="grid gap-4 sm:grid-cols-2 mt-2">
-              <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Admin Wallet Balance</p>
-                <p className="text-3xl font-black text-emerald-700 mt-1">₵{adminWallet}</p>
-                <p className="text-[11px] text-emerald-600 font-medium mt-1">Available Funds</p>
-              </div>
+          
 
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">System Revenue Volume</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">System Revenue </p>
                 <p className="text-3xl font-black text-slate-900 mt-1">₵{totalVolumeOrders.toFixed(2)}</p>
                 <p className="text-[11px] text-slate-400 font-medium mt-1">Total Processed</p>
               </div>
@@ -265,12 +265,10 @@ export default function AdminPage() {
           <div>
             <header className="mb-4 flex items-center justify-between">
               <div>
-                <p className="text-xs uppercase tracking-wide text-slate-400 font-bold">API Balances</p>
+
                 <h2 className="text-xl font-bold text-slate-900">Active Provider</h2>
               </div>
-              <Link href="/dashboard/admin/adh-offers" className="text-xs font-semibold text-blue-600 hover:underline">
-                ADH Catalog &rarr;
-              </Link>
+
             </header>
 
             <div className="grid gap-3 sm:grid-cols-2">
