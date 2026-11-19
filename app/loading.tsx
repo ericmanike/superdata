@@ -6,9 +6,9 @@ const Loader = () => {
     <StyledWrapper>
       <div className="loader min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 gap-4">
         <div className="loading-text">
-          Hold On Tight!
+          Loading...!
         </div>
-        <div className="loading-bar-background bg-[linear-gradient(0deg,#163269,#009dc5)]">
+        <div className="loading-bar-background bg-[#F54A00]">
           <div className="loading-bar">
             <div className="white-bars-container">
               <div className="white-bar" />
@@ -39,7 +39,7 @@ const StyledWrapper = styled.div`
   }
 
   .loading-text {
-    color: white;
+    color: #272F40;
     font-size: 14pt;
     font-weight: 600;
     margin-left: 10px;
