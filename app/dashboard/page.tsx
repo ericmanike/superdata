@@ -101,12 +101,7 @@ export default async function DashboardHome() {
           >
             Quick Buy Data
           </Link>
-          <Link
-            href="/dashboard/transactions"
-            className="rounded-full px-5 py-2.5 text-base font-semibold text-slate-900 ring-1 ring-slate-900/20 transition hover:ring-slate-900/40"
-          >
-            View Transactions
-          </Link>
+      
         </div>
       </div>
 
