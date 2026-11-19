@@ -24,7 +24,8 @@ import {
   Landmark,
   LayoutDashboard,
   Tag,
-  Store
+  Store,
+  ArrowDownToLine
 } from "lucide-react";
 import TopUpWallet from "@/components/ui/topUpwallet";
 import { signOut, useSession } from "next-auth/react";
@@ -52,6 +53,7 @@ const adminNavItems: NavItem[] = [
   { label: " Manage Packages", href: "/dashboard/admin/bundles", icon: Package },
   { label: " All Orders", href: "/dashboard/admin/orders", icon: ShoppingBag },
   { label: " All Transactions", href: "/dashboard/admin/transactions", icon: Landmark },
+  { label: " Withdrawals", href: "/dashboard/admin/withdrawals", icon: ArrowDownToLine },
   { label: "Manage Users", href: "/dashboard/admin/users", icon: Users },
   { label: "Manage Stores", href: "/dashboard/admin/stores", icon: Store },
   { label: "ADH Group Offers", href: "/dashboard/admin/adh-offers", icon: Tag },

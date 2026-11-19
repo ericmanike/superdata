@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { BadgeCheck } from "lucide-react";
+import { useSession } from "next-auth/react";
 
 
 
@@ -20,6 +21,8 @@ const steps = [
 ];
 
 export default function Home() {
+  const { data: session } = useSession();
+
   return (
     <div className="min-h-screen bg-gray-300 text-slate-900">
       <Navbar />
@@ -46,12 +49,21 @@ export default function Home() {
               >
                 Buy Data
               </Link>
-              <Link
-                href="/dashboard"
-                className="rounded-full px-8 py-3.5 text-base font-bold text-slate-900 ring-2 ring-slate-900/10 transition hover:ring-slate-900/30 hover:bg-white/50"
-              >
-                Create Account
-              </Link>
+              {session ? (
+                <Link
+                  href="/dashboard"
+                  className="rounded-full bg-white px-8 py-3.5 text-base font-bold text-slate-900 ring-2 ring-slate-900/10 transition hover:ring-slate-900/30 hover:bg-white/80 shadow-md"
+                >
+                  Dashboard
+                </Link>
+              ) : (
+                <Link
+                  href="/auth/register"
+                  className="rounded-full px-8 py-3.5 text-base font-bold text-slate-900 ring-2 ring-slate-900/10 transition hover:ring-slate-900/30 hover:bg-white/50"
+                >
+                  Create Account
+                </Link>
+              )}
             </div>
           </div>
         </section>

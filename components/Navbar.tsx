@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, X, Users, MessageSquareCheck } from "lucide-react";
-
+import { useSession } from "next-auth/react";
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { data: session } = useSession();
 
   return (
     <header className="sticky top-0 z-50 w-full rounded-none bg-[#1e3a8a] px-6 py-4 text-white shadow-md">
@@ -41,28 +42,48 @@ export function Navbar() {
 
         {/* Desktop CTA buttons */}
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/auth/login"
-            className="rounded-2xl px-4 py-2 text-sm font-semibold text-white/90 ring-1 ring-white/40 transition hover:text-white"
-          >
-            Login
-          </Link>
-          <Link
-            href="/dashboard"
-            className="rounded-2xl bg-white px-5 py-2 text-sm font-semibold !text-slate-900 transition hover:translate-y-0.5"
-          >
-            Get Started
-          </Link>
+          {session ? (
+            <Link
+              href="/dashboard"
+              className="rounded-2xl bg-white px-5 py-2 text-sm font-bold !text-slate-900 transition hover:translate-y-0.5 shadow-sm"
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/auth/login"
+                className="rounded-2xl px-4 py-2 text-sm font-semibold text-white/90 ring-1 ring-white/40 transition hover:text-white"
+              >
+                Login
+              </Link>
+              <Link
+                href="/auth/register"
+                className="rounded-2xl bg-white px-5 py-2 text-sm font-semibold !text-slate-900 transition hover:translate-y-0.5 shadow-sm"
+              >
+                Create Account
+              </Link>
+            </>
+          )}
         </div>
 
-        {/* Mobile: Get Started + Hamburger */}
+        {/* Mobile: Get Started / Dashboard + Hamburger */}
         <div className="flex items-center gap-2 md:hidden">
-          <Link
-            href="/dashboard"
-            className="rounded-full bg-white px-4 py-2 text-sm font-semibold !text-slate-900 transition hover:translate-y-0.5"
-          >
-            Get Started
-          </Link>
+          {session ? (
+            <Link
+              href="/dashboard"
+              className="rounded-full bg-white px-4 py-2 text-sm font-bold !text-slate-900 transition hover:translate-y-0.5 shadow-sm"
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <Link
+              href="/auth/register"
+              className="rounded-full bg-white px-4 py-2 text-sm font-semibold !text-slate-900 transition hover:translate-y-0.5 shadow-sm"
+            >
+              Create Account
+            </Link>
+          )}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
@@ -107,13 +128,32 @@ export function Navbar() {
             <Users size={18} /> Community
           </a>
           <div className="mt-2 border-t border-white/20 pt-3">
-            <Link
-              href="/auth/login"
-              onClick={() => setMenuOpen(false)}
-              className="block w-full rounded-full py-2.5 text-center text-sm font-semibold text-white/90 ring-1 ring-white/40 transition hover:text-white"
-            >
-              Login
-            </Link>
+            {session ? (
+              <Link
+                href="/dashboard"
+                onClick={() => setMenuOpen(false)}
+                className="block w-full rounded-full bg-white py-2.5 text-center text-sm font-bold !text-slate-900 transition shadow-sm"
+              >
+                Dashboard
+              </Link>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <Link
+                  href="/auth/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="block w-full rounded-full py-2.5 text-center text-sm font-semibold text-white/90 ring-1 ring-white/40 transition hover:text-white"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/auth/register"
+                  onClick={() => setMenuOpen(false)}
+                  className="block w-full rounded-full bg-white py-2.5 text-center text-sm font-bold !text-slate-900 transition shadow-sm"
+                >
+                  Create Account
+                </Link>
+              </div>
+            )}
           </div>
         </nav>
       )}
