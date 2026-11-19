@@ -22,20 +22,22 @@ export default function LoginPage() {
 
         try {
             const res = await signIn("credentials", {
-                email,
+                email: email.trim(),
                 password,
                 redirect: false,
             });
 
             if (res?.error) {
-                setError(res.error);
+                setError(res.error === "CredentialsSignin" ? "Invalid email or password" : res.error);
+                setLoading(false);
+            } else if (res?.ok) {
+                window.location.replace("/dashboard");
             } else {
-                router.push("/dashboard");
-                router.refresh();
+                setError("Unable to sign in. Please try again.");
+                setLoading(false);
             }
         } catch (err: any) {
-            setError("Too many attempts , try again later");
-        } finally {
+            setError("Too many attempts, try again later");
             setLoading(false);
         }
     };

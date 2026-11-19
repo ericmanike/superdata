@@ -18,7 +18,10 @@ export const authOptions: NextAuthOptions = {
                 }
 
                 await dbConnect();
-                const user = await User.findOne({ email: credentials.email }).select('+password');
+                const cleanEmail = credentials.email.trim();
+                const user = await User.findOne({
+                    email: { $regex: new RegExp(`^${cleanEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
+                }).select('+password');
 
                 if (!user) {
                     throw new Error('No user found with this email');

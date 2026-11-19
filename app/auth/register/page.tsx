@@ -54,26 +54,22 @@ export default function RegisterPage() {
 
 
 
-   const Loginres =  await signIn("credentials",{
-          email,
-          password,
-          redirect:false,
-             }
-             )
+            const Loginres = await signIn("credentials", {
+                email: email.trim(),
+                password,
+                redirect: false,
+            });
+
             if (Loginres?.error) {
-                setError(Loginres.error);
+                setError(Loginres.error === "CredentialsSignin" ? "Invalid email or password" : Loginres.error);
+                setLoading(false);
+            } else if (Loginres?.ok) {
+                window.location.replace("/dashboard");
             } else {
-                router.push("/dashboard");
-                router.refresh();
+                setLoading(false);
             }
-
-         console.log(Loginres)
-
-
-
         } catch (err: any) {
             setError(err.message);
-        } finally {
             setLoading(false);
         }
     };
