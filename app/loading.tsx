@@ -6,7 +6,7 @@ const Loader = () => {
     <StyledWrapper>
       <div className="loader min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 gap-4">
         <div className="loading-text">
-          Loading...!
+          Loading...!  
         </div>
         <div className="loading-bar-background bg-[#F54A00]">
           <div className="loading-bar">
