@@ -16,7 +16,7 @@ declare module "@moolre/moolrejs" {
     allowedOrigins?: string[];
     paymentUrl?: string;
     purchaseType?: string;
-    userId?: string;
+    userid?: string;
     agentId?: string;
     bundleId?: string;
     network?: string;
