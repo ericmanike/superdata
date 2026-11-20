@@ -89,7 +89,7 @@ const handlePayment = async () => {
     setIsPurchasing(true);
     try {
       const popup = new MoolrePay(); 
-      const reference = "topup_"+ Date.now().toString()+"_" + session.user.id;
+      const reference = "agent_"+buyBundle.id+"_" +store.id+"_" + buyPhoneNumber;
 
       await popup.checkout({
         username,
@@ -99,13 +99,7 @@ const handlePayment = async () => {
         email: session.user.email,
         externalRef: reference,
         currency: "GHS",
-        metadata: {
-          purchaseType: "agent_store",
-          userId: session.user.id,
-          phoneNumber: buyPhoneNumber,
-          agentId: store.id,
-          bundleId: buyBundle.id,
-        },
+    
         onSuccess: async (transaction: any) => {
           console.log("Moolre callback response:", transaction);
           try {

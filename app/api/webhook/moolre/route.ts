@@ -24,6 +24,7 @@ export async function POST(req: NextRequest) {
 
     console.log("🔔 Received Moolre Payment Webhook:", JSON.stringify(payload, null, 2));
 
+
     if (!payload || typeof payload.status === "undefined" || !payload.data) {
       return NextResponse.json(
         { status: 0, message: "Invalid or empty webhook payload" },
@@ -31,9 +32,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { status, code, data, metadata } = payload;
+    const { status, code, data } = payload;
     console.log("Payload data ", payload)
-    const { bundleId, agentId, phoneNumber, purchaseType } = (metadata || {}) as any;
+
     // External Reference from Moolre webhook data
     const reference = data?.externalref;
 
@@ -123,9 +124,21 @@ export async function POST(req: NextRequest) {
     console.log(`ℹ️ Moolre Webhook received for externalref [${reference}], logged without error.`);
 
 
-    if (purchaseType === "agent_store") {
+ if(  reference.startsWith("agent_")) { 
 
-      console.log("  agent store purchase metadata", metadata)
+ const  agentRef = reference.replace("agent_","")
+
+const [bundleId,agentId,phoneNumber]  = agentRef.split("_")
+
+console.log(
+  "bundle id", bundleId,
+  "Agent Id", agentId,
+  "phone", phoneNumber
+
+)
+
+
+     
     
 
       if (!bundleId || !agentId || !phoneNumber) {
