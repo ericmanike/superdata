@@ -52,6 +52,12 @@ export default function TopUpWallet({ className, children }: TopUpWalletProps) {
         email: session.user.email,
         externalRef: reference,
         currency: "GHS",
+        metadata: {
+          purchaseType: "topup",
+          userId: session.user.id,
+          amount: amountNum,
+        
+        },
         onSuccess: async (transaction: any) => {
           toast.success("Payment successful");
           window.location.reload()
