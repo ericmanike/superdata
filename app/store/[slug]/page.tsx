@@ -89,7 +89,7 @@ const handlePayment = async () => {
     setIsPurchasing(true);
     try {
       const popup = new MoolrePay(); 
-      const reference = "agent_"+buyBundle.id+"_" +store.id+"_" + buyPhoneNumber;
+      const reference = "agent_"+buyBundle.id+"_" +store.agentId+"_" + buyPhoneNumber;
 
       await popup.checkout({
         username,
