@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { status, code, data, metadata } = payload;
-    console.log("Meta data" ,metadata)
+    console.log("Payload data ", payload)
     const { bundleId, agentId, phoneNumber, purchaseType } = (metadata || {}) as any;
     // External Reference from Moolre webhook data
     const reference = data?.externalref;
