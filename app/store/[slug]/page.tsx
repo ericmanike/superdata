@@ -100,9 +100,11 @@ const handlePayment = async () => {
         externalRef: reference,
         currency: "GHS",
         metadata: {
-          purchaseType: "topup",
+          purchaseType: "agent_store",
           userId: session.user.id,
           phoneNumber: buyPhoneNumber,
+          agentId: store.id,
+          bundleId: buyBundle.id,
         },
         onSuccess: async (transaction: any) => {
           console.log("Moolre callback response:", transaction);

@@ -32,6 +32,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { status, code, data, metadata } = payload;
+    console.log("Meta data" ,metadata)
     const { bundleId, agentId, phoneNumber, purchaseType } = (metadata || {}) as any;
     // External Reference from Moolre webhook data
     const reference = data?.externalref;
@@ -123,6 +124,8 @@ export async function POST(req: NextRequest) {
 
 
     if (purchaseType === "agent_store") {
+
+      console.log("  agent store purchase metadata", metadata)
     
 
       if (!bundleId || !agentId || !phoneNumber) {
