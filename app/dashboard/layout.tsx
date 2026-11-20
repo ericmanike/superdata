@@ -296,7 +296,7 @@ export default function DashboardLayout({
           </div>
 
           <div className="flex items-center gap-2 md:gap-3">
-            <TopUpWallet className="flex items-center gap-2 rounded-full bg-[#00caf5] px-4 py-2.5 md:px-5 md:py-2.5 text-sm md:text-sm font-bold text-slate-900 transition hover:opacity-90 shadow-sm">
+            <TopUpWallet className="flex items-center gap-2 rounded-full bg-[#1e3a8a] px-4 py-2.5 md:px-5 md:py-2.5 text-sm md:text-sm font-bold text-white transition hover:bg-[#162b64] shadow-sm">
               <Plus size={16} strokeWidth={3} />
               <span className="hidden sm:inline">Top up wallet</span>
               <span className="sm:hidden">Fund</span>

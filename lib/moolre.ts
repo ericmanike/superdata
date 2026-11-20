@@ -35,6 +35,15 @@ export interface MoolreWebhookPayload {
   code?: string;
   message?: string;
   data: MoolreWebhookData;
+  metadata?: {
+    userId?: string;
+    bundleId?: string;
+    agentId?: string;
+    storeName?: string;
+    phoneNumber?: string;
+    purchaseType?: string;
+    [key: string]: any;
+  };
   go?: any;
 }
 

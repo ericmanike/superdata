@@ -45,7 +45,7 @@ export default function Home() {
             <div className="flex flex-wrap justify-center gap-4">
               <Link
                 href="/dashboard/buy-data"
-                className="rounded-full bg-[#00c9f5] px-8 py-3.5 text-base font-bold text-slate-900 transition hover:translate-y-0.5 shadow-lg"
+                className="rounded-full bg-[#1e3a8a] px-8 py-3.5 text-base font-bold text-white transition hover:bg-[#162b64] hover:translate-y-0.5 shadow-lg"
               >
                 Buy Data
               </Link>

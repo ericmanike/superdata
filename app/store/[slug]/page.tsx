@@ -8,6 +8,8 @@ import BundleCard from "@/components/ui/BundleCard";
 import NologinbuyModal from "@/components/ui/NologinbuyModal";
 import { toast, ToastContainer } from "react-toastify";
 import Loader from "@/app/loading";
+import MoolrePay from "@moolre/moolrejs";
+import { useSession } from "next-auth/react";
 
 
 export default function StorefrontPage() {
@@ -29,6 +31,7 @@ export default function StorefrontPage() {
   const [showTracker, setShowTracker] = useState(false);
   const [trackingCode, setTrackingCode] = useState("");
   const [trackingResult, setTrackingResult] = useState<any[] | string | null>(null);
+    const { data: session } = useSession();
   const [isSearching, setIsSearching] = useState(false);
 
   useEffect(() => {
@@ -55,16 +58,7 @@ export default function StorefrontPage() {
     }
   }, [slug]);
 
-  useEffect(() => {
-    const loadPaystackScript = () => {
-      if ((window as any).PaystackPop) return;
-      const script = document.createElement("script");
-      script.src = "https://js.paystack.co/v1/inline.js";
-      script.async = true;
-      document.body.appendChild(script);
-    };
-    loadPaystackScript();
-  }, []);
+
 
   const handleBuyClick = (bundle: any) => {
     setBuyBundle(bundle);
@@ -73,95 +67,76 @@ export default function StorefrontPage() {
     setIsConfirmOpen(true);
   };
 
-  const handleConfirmPurchase = async () => {
-    setPurchaseError(null);
-    setPurchaseSuccess(null);
-
-    const mappedPrice = buyBundle ? Number(buyBundle.price) : 0;
-
-    if (!buyPhoneNumber || buyPhoneNumber.trim().length < 10) {
-      setPurchaseError("Please enter a valid 10-digit phone number.");
+const handlePayment = async () => {
+    if (!session?.user?.email) {
+      toast.error("Please login to purchase");
       return;
     }
-    if (!buyBundle) {
-      setPurchaseError("Please select a data package bundle.");
+    if (!buyPhoneNumber) {
+      toast.error("Please enter a phone number");
       return;
     }
 
-    const paystackKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY;
-    if (!paystackKey) {
-      setPurchaseError("Paystack public key configuration is missing.");
-      return;
-    }
+    const username = process.env.NEXT_PUBLIC_MOOLRE_USERNAME || "";
+    const publicKey = process.env.NEXT_PUBLIC_MOOLRE_PK || "";
+    const accountNumber = process.env.NEXT_PUBLIC_MOOLRE_ACCOUNT_NUMBER || "";
 
-    if (!(window as any).PaystackPop) {
-      setPurchaseError("Payment system is still loading, please try again in a moment.");
+    if (!publicKey || !username || !accountNumber) {
+      toast.error("Moolre payment configuration missing. Please check credentials.");
       return;
     }
 
     setIsPurchasing(true);
-
     try {
-      const statusRes = await fetch("/api/orders-status");
-      if (statusRes.ok) {
-        const statusData = await statusRes.json();
-        if (statusData.ordersClosed) {
-          toast.error("Orders are currently closed, please check back later.");
-          setIsConfirmOpen(false);
-          setIsPurchasing(false);
-          return;
-        }
-      }
-    } catch (err) {
-      console.error("Error checking orders status:", err);
-    }
+      const popup = new MoolrePay(); 
+      const reference = "topup_"+ Date.now().toString()+"_" + session.user.id;
 
-    try {
-      const reference = "STORE-" + Date.now().toString();
-      const networkMap: Record<string, string> = {
-        mtn: "MTN",
-        telecel: "Telecel",
-        airteltigo: "AirtelTigo",
-      };
-      const network = networkMap[activeCarrier] || "MTN";
-      const guestEmail = `${buyPhoneNumber}@hubsitedata.com`;
-
-      // Calculate total price with 2% tax rounded to 2 decimal places, then convert to GHS cents
-      const tax = 0.02 * mappedPrice;
-      const total = Math.round((mappedPrice + tax) * 100) / 100;
-      const amountInCents = Math.round(total * 100);
-
-      const handler = (window as any).PaystackPop.setup({
-        key: paystackKey,
-        email: guestEmail,
+      await popup.checkout({
+        username,
+        publicKey,
+        accountNumber,
+        amount: buyBundle.price,
+        email: session.user.email,
+        externalRef: reference,
         currency: "GHS",
-        amount: amountInCents,
-        ref: reference,
         metadata: {
+          purchaseType: "topup",
+          userId: session.user.id,
           phoneNumber: buyPhoneNumber,
-          network: network,
-          bundleId: buyBundle.id,
-          bundleName: buyBundle.name.replaceAll("GB", ""),
-          price: mappedPrice,
-          purchaseType: "agent_store",
-          userId: "",
-          agentId: store.agentId,
+        },
+        onSuccess: async (transaction: any) => {
+          console.log("Moolre callback response:", transaction);
+          try {
+            
+
+            
+          } catch (e) {
+            console.error("Order completion error:", e);
+            toast.error("Network error processing order");
+            setIsPurchasing(false);
+          }
+        },
+        onCancel: () => {
+          console.log("Moolre payment cancelled");
+          toast.info("Payment cancelled");
+          
+  console.log("Moolre checkout", reference);
+  alert(reference)
+          setIsPurchasing(false);
+        },
+        onError: (err: any) => {
+          console.error("Moolre payment error:", err);
+          toast.error("Error initializing or completing Moolre payment");
+          setIsPurchasing(false);
         },
         onClose: () => {
+          console.log("Moolre window closed");
           setIsPurchasing(false);
-        },
-        callback: function (response: any) {
-          toast.success("Purchase successful, data bundle will be delivered shortly.");
-          setIsConfirmOpen(false);
-          setIsPurchasing(false);
-          setBuyPhoneNumber("");
-          setBuyBundle(null);
         },
       });
-
-      handler.openIframe();
-    } catch (err: any) {
-      setPurchaseError(err.message || "Failed to initialize payment.");
+    } catch (err) {
+      console.error("Moolre setup error:", err);
+      toast.error("Error initializing Moolre payment system");
       setIsPurchasing(false);
     }
   };
@@ -252,53 +227,48 @@ export default function StorefrontPage() {
       </header>
 
       {/* Main Wrapper */}
-      <main className="mx-auto w-full max-w-[840px] px-4 pt-8 sm:px-6 md:pt-10">
+      <main className="mx-auto w-full max-w-[840px] px-4 pt-4 sm:px-6 md:pt-6">
         
         {/* Store Title Section */}
-        <div className="mb-6 space-y-1.5 text-left bg-gradient-to-r from-blue-50 to-indigo-50/30 p-6 rounded-3xl border border-slate-200/50">
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">
+        <div className="mb-4 space-y-1 text-left bg-gradient-to-r from-blue-50 to-indigo-50/30 px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl border border-slate-200/60 shadow-xs">
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
             {store.name}
           </h1>
-          <p className="text-[12px] font-semibold text-slate-500 leading-relaxed max-w-xl">
+          <p className="text-xs text-slate-500 leading-relaxed max-w-xl">
             {store.description || "Welcome to my storefront! Browse cheap and affordable bundles below and pay with MoMo."}
           </p>
         </div>
 
         {/* Duplicate Warning */}
-        <div className="space-y-3.5 mb-6">
-          <div className="flex gap-3.5 rounded-2xl border border-amber-200 bg-[#fffbeb] p-4 text-[13px] leading-relaxed text-amber-900 shadow-sm">
-            <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" strokeWidth={1.8} />
-            <div className="space-y-0.5">
-              <span className="font-bold block text-amber-900">
-                Important: No duplicate orders
-              </span>
-              <span className="text-amber-800">
-                Placing more than one order for the <span className="font-extrabold text-amber-950 underline underline-offset-2">same phone number</span> at the same time will cause one of them to be <span className="font-bold">rejected</span>. No refunds for duplicates.
-              </span>
-            </div>
+        <div className="space-y-2.5 mb-4">
+          <div className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-[#fffbeb] px-3.5 py-2 shadow-xs">
+            <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" strokeWidth={2} />
+            <p className="text-[11px] leading-snug text-amber-900">
+              <span className="font-bold">Important:</span> Avoid duplicate orders for the same phone number at the same time; duplicates are rejected without refund.
+            </p>
           </div>
 
           {/* Interactive Order Tracker */}
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#1e3a8a] text-white shadow-md">
+          <div className="overflow-hidden rounded-2xl border border-[#F54A00]/30 bg-[#F54A00] text-white shadow-md">
             <button
               onClick={() => setShowTracker(!showTracker)}
-              className="flex w-full items-center justify-between p-4 text-left cursor-pointer transition-colors hover:bg-[#2145a8]"
+              className="flex w-full items-center justify-between p-4 text-left cursor-pointer transition-colors hover:bg-[#e04300]"
             >
               <div className="flex gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
                   <Search className="h-5.5 w-5.5" strokeWidth={2} />
                 </div>
                 <div className="space-y-0.5">
                   <span className="text-[14px] font-bold block">
                     Track Your Order
                   </span>
-                  <span className="text-xs text-indigo-100 font-medium">
+                  <span className="text-xs text-orange-100 font-medium">
                     Check delivery status by phone number
                   </span>
                 </div>
               </div>
               <ChevronDown
-                className={`h-4.5 w-4.5 text-indigo-200 transition-transform duration-250 ${
+                className={`h-4.5 w-4.5 text-orange-100 transition-transform duration-250 ${
                   showTracker ? "rotate-180" : ""
                 }`}
                 strokeWidth={2.5}
@@ -307,7 +277,7 @@ export default function StorefrontPage() {
 
             {/* Tracker Form */}
             {showTracker && (
-              <div className="border-t border-indigo-500 bg-[#3158c4] p-5 space-y-4 animate-in slide-in-from-top duration-200">
+              <div className="border-t border-[#e04300] bg-[#e04300] p-5 space-y-4 animate-in slide-in-from-top duration-200">
                 <form onSubmit={handleTrackSearch} className="flex gap-2.5">
                   <input
                     type="text"
@@ -315,12 +285,12 @@ export default function StorefrontPage() {
                     value={trackingCode}
                     onChange={(e) => setTrackingCode(e.target.value)}
                     placeholder="Enter phone number"
-                    className="block flex-1 rounded-xl border border-[orange] bg-white/30 px-4 py-3 text-1xl text-slate-900 placeholder-slate-900 outline-none focus:ring-2 focus:ring-[orange] focus:border-[orange]"
+                    className="block flex-1 rounded-xl border border-white/30 bg-white px-4 py-3 text-base text-slate-900 placeholder-slate-400 outline-none focus:ring-2 focus:ring-white focus:border-white shadow-inner"
                   />
                   <button
                     type="submit"
                     disabled={isSearching}
-                    className="rounded-xl bg-white px-5 py-3 text-xs font-bold text-indigo-900 shadow hover:bg-slate-50 transition-colors disabled:opacity-50"
+                    className="rounded-xl bg-[#272F40] px-5 py-3 text-xs font-bold text-white shadow hover:bg-[#1e2533] transition-colors disabled:opacity-50"
                   >
                     {isSearching ? "Searching..." : "Track"}
                   </button>
@@ -328,36 +298,36 @@ export default function StorefrontPage() {
 
                 {/* Tracker outputs */}
                 {trackingResult && (
-                  <div className="rounded-xl bg-[#1e3a8a] p-4 border border-slate-700 text-xs font-medium leading-relaxed animate-in fade-in duration-300">
+                  <div className="rounded-xl bg-[#272F40] p-4 border border-white/10 text-xs font-medium leading-relaxed animate-in fade-in duration-300">
                     {typeof trackingResult === "string" ? (
                       <p className="text-slate-300">{trackingResult}</p>
                     ) : trackingResult.length === 0 ? (
                       <p className="text-slate-300">No orders found for this phone number.</p>
                     ) : (
                       <div className="space-y-3">
-                        <p className="font-bold text-slate-200 border-b bg-[#1e3a8a] pb-1.5 mb-2">
+                        <p className="font-bold text-white border-b border-white/15 pb-1.5 mb-2">
                           Recent Orders Found ({trackingResult.length})
                         </p>
-                        <div className="divide-y divide-slate-700 max-h-[280px] overflow-y-auto pr-1 space-y-3">
+                        <div className="divide-y divide-white/10 max-h-[280px] overflow-y-auto pr-1 space-y-3">
                           {trackingResult.map((order: any, idx: number) => (
                             <div key={order.transaction_id || idx} className="pt-2 first:pt-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                               <div>
                                 <div className="flex items-center gap-2">
-                                  <span className="font-bold text-slate-100">{order.network} {order.bundleName}</span>
+                                  <span className="font-bold text-white">{order.network} {order.bundleName}</span>
                                   <span className="text-[10px] font-mono text-slate-400">#{order.transaction_id ? (order.transaction_id.length > 10 ? order.transaction_id.slice(0, 10) + "..." : order.transaction_id) : ""}</span>
                                 </div>
-                                <div className="text-[10px] text-slate-400 mt-0.5">
+                                <div className="text-[10px] text-slate-300 mt-0.5">
                                   Recipient: {order.phoneNumber} • {new Date(order.createdAt).toLocaleString()}
                                 </div>
                               </div>
                               <div className="flex items-center justify-between sm:justify-end gap-3">
-                                <span className="font-extrabold text-slate-200">GH₵{order.price?.toFixed(2)}</span>
+                                <span className="font-extrabold text-white">GH₵{order.price?.toFixed(2)}</span>
                                  <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider
-                                   ${order.status === "delivered" || order.status === "completed" ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" :
-                                     order.status === "failed" ? "bg-rose-500/20 text-rose-400 border border-rose-500/30" :
-                                     order.status === "processing" ? "bg-sky-500/20 text-sky-400 border border-sky-500/30" :
-                                     order.status === "refunded" ? "bg-purple-500/20 text-purple-400 border border-purple-500/30" :
-                                     "bg-amber-500/20 text-amber-400 border border-amber-500/30"}`}>
+                                   ${order.status === "delivered" || order.status === "completed" ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" :
+                                     order.status === "failed" ? "bg-rose-500/20 text-rose-300 border border-rose-500/30" :
+                                     order.status === "processing" ? "bg-sky-500/20 text-sky-300 border border-sky-500/30" :
+                                     order.status === "refunded" ? "bg-purple-500/20 text-purple-300 border border-purple-500/30" :
+                                     "bg-amber-500/20 text-amber-300 border border-amber-500/30"}`}>
                                   {order.status}
                                 </span>
                               </div>
@@ -468,7 +438,7 @@ export default function StorefrontPage() {
         phoneNumber={buyPhoneNumber}
         setPhoneNumber={setBuyPhoneNumber}
         isPurchasing={isPurchasing}
-        onConfirm={handleConfirmPurchase}
+        onConfirm={handlePayment}
         error={purchaseError}
         success={purchaseSuccess}
       />

@@ -128,7 +128,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-[#1ac3f6] px-4 py-3 text-sm font-semibold text-slate-900 transition hover:opacity-90 disabled:opacity-50"
+            className="w-full rounded-xl bg-[#1e3a8a] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#162b64] disabled:opacity-50 shadow-sm"
           >
             {loading ? "Saving..." : "Save changes"}
           </button>
@@ -143,7 +143,7 @@ export default function ProfilePage() {
                 type="password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none ring-2 ring-transparent focus:ring-cyan-400/50"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none ring-2 ring-transparent focus:ring-blue-100 focus:border-[#1e3a8a]"
                 placeholder="••••••••"
                 required
               />
@@ -154,7 +154,7 @@ export default function ProfilePage() {
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none ring-2 ring-transparent focus:ring-cyan-400/50"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none ring-2 ring-transparent focus:ring-blue-100 focus:border-[#1e3a8a]"
                 placeholder="••••••••"
                 required
                 minLength={6}
@@ -163,7 +163,7 @@ export default function ProfilePage() {
             <button
               type="submit"
               disabled={passwordLoading}
-              className="w-full rounded-xl bg-[#1ac3f6] px-4 py-3 text-sm font-semibold text-slate-900 transition hover:opacity-90 disabled:opacity-50"
+              className="w-full rounded-xl bg-[#1e3a8a] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#162b64] disabled:opacity-50 shadow-sm"
             >
               {passwordLoading ? "Updating..." : "Update password"}
             </button>

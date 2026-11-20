@@ -3,8 +3,17 @@ import dbConnect from "@/lib/mongoose";
 import User from "@/lib/models/User";
 import Transaction from "@/lib/models/Transaction";
 import { MoolreWebhookPayload } from "@/lib/moolre";
+import AgentStore from "@/lib/models/AgentStore";
+import StoreBundle from "@/lib/models/StoreBundle";
+import SystemLog from "@/lib/models/SystemLog"; 
 
+import Setting from "@/lib/models/Setting";
+import Order from "@/lib/models/Order";
+import Bundle from "@/lib/models/Bundle";
+
+import { handleADHGroup, handleDakazina } from "@/lib/ApiProviders";
 /**
+ * 
  * Moolre Payment Webhook Handler
  * Endpoint: POST /api/webhook/moolre
  * Docs: https://docs.moolre.com/ai/payment-webhook.html
@@ -22,8 +31,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { status, code, data } = payload;
-
+    const { status, code, data, metadata } = payload;
+    const { bundleId, agentId, phoneNumber, purchaseType } = (metadata || {}) as any;
     // External Reference from Moolre webhook data
     const reference = data?.externalref;
 
@@ -46,6 +55,8 @@ export async function POST(req: NextRequest) {
     console.log(
       `Processing Moolre callback for externalref [${reference}]. Overall status: ${status}, txstatus: ${data.txstatus}, isSuccess: ${isSuccess}`
     );
+   const rawAmount = data.value ?? data.amount;
+      const topupAmount = Number(rawAmount);
 
     // Process Wallet Topups (reference starts with "topup_" or "wallet_")
     if (reference.startsWith("topup_") || reference.startsWith("wallet_")) {
@@ -53,8 +64,7 @@ export async function POST(req: NextRequest) {
       // Extract userId (supports both "topup_USERID" and "topup_TIMESTAMP_USERID")
       const userId = parts.length >= 2 ? parts[parts.length - 1] : null;
 
-      const rawAmount = data.value ?? data.amount;
-      const topupAmount = Number(rawAmount);
+   
 
       if (userId && isSuccess && topupAmount > 0) {
         // Idempotency check: ensure this reference hasn't already been credited in Transaction model
@@ -111,6 +121,106 @@ export async function POST(req: NextRequest) {
 
     console.log(`ℹ️ Moolre Webhook received for externalref [${reference}], logged without error.`);
 
+
+    if (purchaseType === "agent_store") {
+    
+
+      if (!bundleId || !agentId || !phoneNumber) {
+        throw new Error("Missing required agent_store metadata fields: bundleId, agentId, phoneNumber");
+      }
+
+      const storeBundle = await StoreBundle.findOne({ bundle: bundleId, agent: agentId });
+      if (!storeBundle) {
+        throw new Error(`StoreBundle not found for bundle: ${bundleId}, agent: ${agentId}`);
+      }
+
+      const bundle = await Bundle.findById(bundleId);
+      if (!bundle || !bundle.isActive) {
+        throw new Error(`Original bundle not active or not found: ${bundleId}`);
+      }
+
+      const agent = await User.findById(agentId);
+      if (!agent) {
+        throw new Error(`Agent not found: ${agentId}`);
+      }
+
+      const customPrice = storeBundle.customPrice;
+      const basePrice = storeBundle.basePrice;
+      const profit = customPrice - basePrice;
+      const network = bundle.network;
+      const paidAmount = topupAmount;
+
+      if (topupAmount < customPrice) {
+        console.log(`Moolre Webhook: Invalid amount for reference ${reference}. Paid amount ${paidAmount} is less than custom price ${customPrice}`);
+        await SystemLog.create({
+          level: "error",
+          category: "webhook",
+          message: `Moolre Webhook: Invalid amount for reference ${reference}. Paid amount ${paidAmount} is less than custom price ${customPrice}`,
+          meta: { reference, topupAmount, customPrice },
+        });
+        return NextResponse.json({ message: "Invalid amount" }, { status: 400 });
+      }
+
+      
+
+      
+
+      // Create transaction log for the agent
+      await Transaction.create({
+        user: agentId as any,
+        type: "purchase", 
+        amount: customPrice,
+        reference: reference,
+        description: `Store sale deduction: ${network} ${bundle.name} for ${phoneNumber} (Webhook)`,
+        status: "success",
+      });
+
+      // Create initial order record
+      const order = await Order.create({
+        user: agentId as any,
+        transaction_id: "store_" + reference,
+        network: network,  
+        bundleName: parseFloat(bundle.name.trim()).toString(),
+        price: customPrice,
+        phoneNumber: phoneNumber,
+        status: "processing",
+      });
+
+      console.log("Moolre Webhook: Created agent store order:", (order as any)._id);
+
+      // Update agent store stats
+      await AgentStore.findOneAndUpdate(
+        { user: agentId },
+        { $inc: { totalProfit: profit, totalSalesCount: 1 } },
+        { returnDocument: 'after' }
+      );
+
+      // Call external provider to send data bundle
+      const DAKAZINA_API_KEY = process.env.DAKAZI_API_KEY!;
+      const ADH_GROUP_API_KEY = process.env.ADH_GROUP_API_KEY!;
+   
+
+      const providerDoc = await Setting.findOne({ key: "provider" });
+      const provider = providerDoc?.value || "adhGroup";
+
+      const providerData = {
+        network,
+        bundleName: parseFloat(bundle.name.trim()),
+        price: customPrice,
+        phoneNumber,
+        reference,
+      };
+
+      let providerResponse;
+      if (provider === "dakazina" && DAKAZINA_API_KEY) {
+        providerResponse = await handleDakazina(order, providerData, DAKAZINA_API_KEY);
+      } else if (provider === "adhGroup" && DAKAZINA_API_KEY) {
+        providerResponse = await handleADHGroup(order, providerData, ADH_GROUP_API_KEY);
+      }
+     
+
+      return NextResponse.json({ message: "Agent store order created successfully", orderId: (order as any)._id }, { status: 201 });
+    }
     return NextResponse.json({
       status: 1,
       code: code || "P01",

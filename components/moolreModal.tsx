@@ -52,6 +52,11 @@ export function MoolreModal({ open, onClose, phone, onPhoneChange, summary }: Mo
         email: session.user.email,
         externalRef: reference,
         currency: "GHS",
+        metadata: {
+          purchaseType: "topup",
+          userId: session.user.id,
+          phoneNumber: phone,
+        },
         onSuccess: async (transaction: any) => {
           console.log("Moolre callback response:", transaction);
           try {

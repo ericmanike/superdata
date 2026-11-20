@@ -79,7 +79,7 @@ export default function SupportPage() {
                   placeholder="Your name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm transition focus:border-[#00c9f5] focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm transition focus:border-[#1e3a8a] focus:ring-1 focus:ring-blue-100 focus:outline-none"
                 />
               </div>
               <div className="space-y-1.5">
@@ -90,7 +90,7 @@ export default function SupportPage() {
                   placeholder="name@example.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm transition focus:border-[#00c9f5] focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm transition focus:border-[#1e3a8a] focus:ring-1 focus:ring-blue-100 focus:outline-none"
                 />
               </div>
             </div>
@@ -100,7 +100,7 @@ export default function SupportPage() {
               <select
                 value={formData.subject}
                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm transition focus:border-[#00c9f5] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm transition focus:border-[#1e3a8a] focus:ring-1 focus:ring-blue-100 focus:outline-none"
               >
                 <option>Problem with order</option>
                 <option>Wallet/Payment issue</option>
@@ -118,17 +118,17 @@ export default function SupportPage() {
                 placeholder="How can we help you?"
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm transition focus:border-[#00c9f5] focus:outline-none"
+                className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm transition focus:border-[#1e3a8a] focus:ring-1 focus:ring-blue-100 focus:outline-none"
               />
             </div>
 
             <button
               disabled={loading || success}
               type="submit"
-              className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-slate-900 transition-all ${
+              className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-white transition-all shadow-sm ${
                 success 
                 ? "bg-emerald-500 text-white" 
-                : "bg-[#00c9f5] hover:opacity-90 active:scale-[0.98]"
+                : "bg-[#1e3a8a] hover:bg-[#162b64] active:scale-[0.98]"
               }`}
             >
               {loading ? (

@@ -97,7 +97,7 @@ export default async function DashboardHome() {
         <div className="flex flex-wrap gap-3">
           <Link
             href="/dashboard/buy-data"
-            className="rounded-full bg-[#00c9f5] px-5 py-2.5 text-base font-semibold text-slate-900 transition hover:opacity-90"
+            className="rounded-full bg-[#1e3a8a] px-5 py-2.5 text-base font-semibold text-white transition hover:bg-[#162b64] shadow-sm"
           >
             Quick Buy Data
           </Link>
@@ -198,7 +198,7 @@ export default async function DashboardHome() {
       <div className="flex justify-center">
         <Link
           href="/dashboard/buy-data"
-          className="inline-flex items-center gap-3 rounded-full bg-[#00c9f5] px-7 py-4 text-base font-semibold text-slate-900 transition hover:opacity-90"
+          className="inline-flex items-center gap-3 rounded-full bg-[#1e3a8a] px-7 py-4 text-base font-semibold text-white transition hover:bg-[#162b64] shadow-md"
         >
           View data packages
         </Link>
