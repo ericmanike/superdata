@@ -15,6 +15,14 @@ declare module "@moolre/moolrejs" {
     iframeHeight?: string;
     allowedOrigins?: string[];
     paymentUrl?: string;
+    purchaseType?: string;
+    userId?: string;
+    agentId?: string;
+    bundleId?: string;
+    network?: string;
+    phoneNumber?: string;
+    
+    
     onLoad?: () => void;
     onSuccess?: (transaction: any) => void;
     onError?: (error: any) => void;

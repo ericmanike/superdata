@@ -69,7 +69,7 @@ export default async function WalletPage() {
           </p>
           <div className="mt-4 flex gap-3">
             <TopUpWallet className="flex-1 rounded-xl bg-[#1e3a8a] text-white px-5 py-3.5 text-base font-semibold transition hover:bg-[#162b64] text-center cursor-pointer shadow-sm">
-              Fund wallet
+              Top up wallet
             </TopUpWallet>
           </div>
         </div>

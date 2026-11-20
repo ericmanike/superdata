@@ -52,12 +52,15 @@ export default function TopUpWallet({ className, children }: TopUpWalletProps) {
         email: session.user.email,
         externalRef: reference,
         currency: "GHS",
-        metadata: {
-          purchaseType: "topup",
-          userId: session.user.id,
+          purchaseType: "topup" ,
+          userid: userId,
           amount: amountNum,
         
-        },
+
+      
+        
+        
+        
         onSuccess: async (transaction: any) => {
           toast.success("Payment successful");
           window.location.reload()
@@ -103,8 +106,8 @@ export default function TopUpWallet({ className, children }: TopUpWalletProps) {
           onClick={() => setIsOpen(true)}
           className={className || "flex items-center gap-2 px-4 py-3 bg-[#1e3a8a] transition hover:bg-[#162b64] text-white rounded-lg font-semibold text-sm transition-all shadow-md hover:shadow-lg"}
         >
-          <DollarSign size={18} />
-          Top up your wallet
+         
+          Top up your wallet 
         </button>
       )}
     </>
