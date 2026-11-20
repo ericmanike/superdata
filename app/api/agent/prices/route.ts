@@ -26,7 +26,7 @@ export async function GET() {
 
 
     // Get all active standard bundles (which are sold to public storefront users)
-    const bundles = await Bundle.find({ isActive: true, audience: "user" }).sort({
+    const bundles = await Bundle.find({ isActive: true, audience: "agent" }).sort({
       network: 1,
       price: 1,
     });
