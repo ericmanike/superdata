@@ -162,7 +162,7 @@ console.log(
 
       const customPrice = storeBundle.customPrice;
       const basePrice = storeBundle.basePrice;
-      const profit = customPrice - basePrice;
+      const profit =  customPrice - basePrice;
       const network = bundle.network;
       const paidAmount = topupAmount;
 

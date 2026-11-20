@@ -42,11 +42,19 @@ export async function GET(
       });
     });
 
-    // Query active standard bundles (audience: user)
-    const bundles = await Bundle.find({ isActive: true, audience: "user" }).sort({
+    // Query active agent bundles (audience: agent)
+    let bundles = await Bundle.find({ isActive: true, audience: "agent" }).sort({
       network: 1,
       price: 1,
     });
+
+    // Fallback: If no agent-specific bundles exist in the DB, fallback to active bundles
+    if (!bundles || bundles.length === 0) {
+      bundles = await Bundle.find({ isActive: true }).sort({
+        network: 1,
+        price: 1,
+      });
+    }
 
     // Merge custom settings and filter based on reseller choice
     const mergedBundles = bundles
