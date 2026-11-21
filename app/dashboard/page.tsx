@@ -104,7 +104,7 @@ export default async function DashboardHome() {
               Welcome back, {user?.name ? user.name.split(" ")[0] : "Member"}! 👋
             </h1>
             <p className="text-xs sm:text-sm text-blue-100/80 leading-relaxed font-medium">
-              Cheap, fast, and reliable data bundle fulfillment. Top up your wallet and buy bundles instantly.
+              Cheap, fast, and reliable data bundle delivery  . Top up your wallet and buy bundles instantly.
             </p>
           </div>
 

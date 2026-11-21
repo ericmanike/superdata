@@ -79,11 +79,21 @@ export async function POST(request: Request) {
       network: "MTN",
       price: AFA_REGISTRATION_PRICE, 
       phoneNumber,
-      status: "processing",
+      status: "pending",
       fullName: fullName.trim(),  
       ghanaCard: ghanaCard.trim().toUpperCase(),
       location: location.trim(),
     });
+
+
+    
+
+
+
+
+
+
+
 
     // Create Transaction Log
     await Transaction.create({
