@@ -42,7 +42,7 @@ export function Navbar() {
           {session ? (
             <Link
               href="/dashboard"
-              className="rounded-2xl bg-white px-5 py-2 text-sm font-bold !text-slate-900 transition hover:translate-y-0.5 shadow-sm"
+              className=" bg-white px-5 py-2 text-sm font-bold !text-slate-900 transition hover:translate-y-0.5 shadow-sm"
             >
               Dashboard
             </Link>
@@ -50,13 +50,13 @@ export function Navbar() {
             <>
               <Link
                 href="/auth/login"
-                className="rounded-2xl px-4 py-2 text-sm font-semibold text-white/90 ring-1 ring-white/40 transition hover:text-white"
+                className=" px-4 py-2 text-sm font-semibold text-white/90 ring-1 ring-white/40 transition hover:text-white"
               >
                 Login
               </Link>
               <Link
                 href="/auth/register"
-                className="rounded-2xl bg-white px-5 py-2 text-sm font-semibold !text-slate-900 transition hover:translate-y-0.5 shadow-sm"
+                className=" bg-white px-5 py-2 text-sm font-semibold !text-slate-900 transition hover:translate-y-0.5 shadow-sm"
               >
                 Create Account
               </Link>
