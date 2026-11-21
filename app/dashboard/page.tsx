@@ -71,22 +71,18 @@ export default async function DashboardHome() {
 
 
   const stats = [
-    { label: "Total orders", value: orders.length, change: "All time" },
-    { label: "Pending orders", value: orders.filter((o:any) => o.status !== "Delivered").length, change: "Awaiting fulfillment" },
-    {
+      {
       label: "My balance",
       value: `₵${wallet.balance.toFixed(2)}`,
       change: "Available to spend",
     },
+    { label: "Total orders", value: orders.length, change: "All time" },
+    { label: "Pending orders", value: orders.filter((o:any) => o.status !== "Delivered").length, change: "Awaiting fulfillment" }
+  
   ];
 
-  if (session.user.role === 'admin') {
-    stats.push({
-      label: "Admin balance",
-      value: `₵${adminBalance.toFixed(2)}`,
-      change: "Total system funds",
-    });
-  }
+
+
 
   return (
     <div className="space-y-6 text-slate-900">
@@ -132,7 +128,7 @@ export default async function DashboardHome() {
         </div>
       </div>
 
-      <div className={`grid gap-4 sm:grid-cols-2 ${session.user.role === 'admin' ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
+      <div className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3`}>
         {stats.map((stat:any ) => (
           <div
             key={stat.label}
