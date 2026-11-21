@@ -25,7 +25,8 @@ import {
   LayoutDashboard,
   Tag,
   Store,
-  ArrowDownToLine
+  ArrowDownToLine,
+  PhoneCall
 } from "lucide-react";
 import TopUpWallet from "@/components/ui/topUpwallet";
 import { signOut, useSession } from "next-auth/react";
@@ -42,6 +43,7 @@ const userNavItems: NavItem[] = [
   { label: "Buy Data", href: "/dashboard/buy-data", icon: Zap },
   { label: "Wallet", href: "/dashboard/wallet", icon: Wallet },
   { label: "My Orders", href: "/dashboard/orders", icon: ShoppingBag },
+  { label: "AFA Registration", href: "/dashboard/afa", icon: PhoneCall },
   { label: "Agent Store", href: "/dashboard/store", icon: Store },
   { label: "Premium Agent", href: "/dashboard/premium-agent", icon: Sparkles },
   { label: "Profile", href: "/dashboard/profile", icon: User },
@@ -54,6 +56,7 @@ const adminNavItems: NavItem[] = [
   { label: " All Orders", href: "/dashboard/admin/orders", icon: ShoppingBag },
   { label: " All Transactions", href: "/dashboard/admin/transactions", icon: Landmark },
   { label: " Withdrawals", href: "/dashboard/admin/withdrawals", icon: ArrowDownToLine },
+  { label: "AFA Orders", href: "/dashboard/admin/afa", icon: PhoneCall },
   { label: "Manage Users", href: "/dashboard/admin/users", icon: Users },
   { label: "Manage Stores", href: "/dashboard/admin/stores", icon: Store },
   { label: "ADH Group Offers", href: "/dashboard/admin/adh-offers", icon: Tag },
@@ -129,7 +132,7 @@ export default function DashboardLayout({
 
       <aside
         className={`fixed inset-y-0 left-0 z-30 w-72 overflow-y-auto transform border-r border-slate-200 ${
-          isAdminPage ? "bg-[#0f172a]" : "bg-[#1e3a8a]"
+          isAdminPage ? "bg-[#0f172a]" : "bg-[#162B64]"
         } px-4 py-6 transition duration-300 md:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
@@ -296,7 +299,7 @@ export default function DashboardLayout({
           </div>
 
           <div className="flex items-center gap-2 md:gap-3">
-            <TopUpWallet className="flex items-center gap-2 rounded-full bg-[#1e3a8a] px-4 py-2.5 md:px-5 md:py-2.5 text-sm md:text-sm font-bold text-white transition hover:bg-[#162b64] shadow-sm">
+            <TopUpWallet className="flex items-center gap-2 rounded-full bg-[#162B64] px-4 py-2.5 md:px-5 md:py-2.5 text-sm md:text-sm font-bold text-white transition hover:opacity-90 shadow-sm">
               <Plus size={16} strokeWidth={3} />
               <span className="hidden sm:inline">Top up wallet</span>
               <span className="sm:hidden">Fund</span>

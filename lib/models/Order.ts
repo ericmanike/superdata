@@ -10,6 +10,9 @@ export interface IOrder extends Document {
 
     status: 'pending' | 'delivered' | 'failed' | 'reversed' | 'processing';
     transactionId?: string; // External or generated ID
+    fullName?: string;
+    ghanaCard?: string;
+    location?: string;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -27,6 +30,9 @@ const OrderSchema = new Schema<IOrder>(
             default: 'processing'
         },
         transactionId: { type: String },
+        fullName: { type: String },
+        ghanaCard: { type: String },
+        location: { type: String },
     },
     { timestamps: true }
 );

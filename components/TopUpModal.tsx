@@ -70,7 +70,7 @@ export function TopUpModal({
         <button
           onClick={onPay}
           disabled={isLoading}
-          className="mt-6 w-full flex items-center justify-center rounded-xl bg-[#1e3a8a] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#162b64] active:scale-[0.99] disabled:opacity-60 shadow-sm"
+          className="mt-6 w-full flex items-center justify-center rounded-xl bg-[#162B64] px-4 py-3.5 text-sm font-bold text-white transition hover:opacity-90 active:scale-[0.99] disabled:opacity-60 shadow-sm"
         >
           {isLoading ? (
             <>

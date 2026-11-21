@@ -218,7 +218,7 @@ export default function AdminBundlesPage() {
           <div>
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#1e3a8a] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#162b64] shadow-sm"
+              className="w-full rounded-xl bg-[#162B64] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 shadow-sm"
             >
               Add Bundle
             </button>
@@ -438,7 +438,7 @@ export default function AdminBundlesPage() {
                 <button
                   type="submit"
                   disabled={status.kind === "loading"}
-                  className="flex-1 rounded-xl bg-[#1e3a8a] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#162b64] disabled:opacity-50"
+                  className="flex-1 rounded-xl bg-[#162B64] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-50"
                 >
                   {status.kind === "loading" ? "Saving..." : "Save Changes"}
                 </button>

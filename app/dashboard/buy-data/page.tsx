@@ -68,7 +68,7 @@ export default function BuyDataPage() {
             onClick={() => setFilter(net)}
             className={`rounded-full px-5 py-2.5 text-base font-semibold transition ${
               filter === net
-                ? "bg-[#1e3a8a] text-white"
+                ? "bg-[#162B64] text-white"
                 : "bg-slate-100 text-slate-700 hover:bg-slate-200"
             }`}
           >

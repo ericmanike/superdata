@@ -128,7 +128,7 @@ export default function SupportPage() {
               className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-white transition-all shadow-sm ${
                 success 
                 ? "bg-emerald-500 text-white" 
-                : "bg-[#1e3a8a] hover:bg-[#162b64] active:scale-[0.98]"
+                : "bg-[#162B64] text-white hover:opacity-90 active:scale-[0.98]"
               }`}
             >
               {loading ? (

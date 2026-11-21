@@ -544,7 +544,7 @@ export default function AdminUsersPage() {
                 <button
                   type="submit"
                   disabled={updatingId === editingUser.id}
-                  className="flex-1 rounded-xl bg-[#1e3a8a] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#162b64] disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 rounded-xl bg-[#162B64] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {updatingId === editingUser.id && <Loader2 size={16} className="animate-spin" />}
                   Save Changes
