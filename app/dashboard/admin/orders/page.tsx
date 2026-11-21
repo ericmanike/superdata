@@ -155,11 +155,21 @@ export default function AdminOrdersPage() {
               key={order.id}
               className="rounded-xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition hover:border-slate-300"
             >
-              <div className="flex-1">
-                <div className="flex items-center gap-3 flex-wrap">
-                  <span className="font-bold text-slate-900 text-base">
-                    {order.network} • {order.bundle}
-                  </span>
+              <div className="flex-1 flex items-start sm:items-center gap-3.5">
+                <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl font-black text-sm shadow-xs ${
+                  order.network?.toUpperCase().includes('MTN')
+                    ? 'bg-[#feb400] text-slate-950'
+                    : order.network?.toUpperCase().includes('TELECEL')
+                    ? 'bg-[#df0000] text-white'
+                    : 'bg-[#0066b3] text-white'
+                }`}>
+                  {order.network?.[0] || 'N'}
+                </div>
+                <div className="space-y-1 flex-1">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <span className="font-bold text-slate-900 text-base">
+                      {order.network} • {order.bundle}
+                    </span>
                   <select
                     value={order.status.toLowerCase()}
                     disabled={updatingStatusId === order.id}
@@ -196,6 +206,7 @@ export default function AdminOrdersPage() {
                   />
                 </div>
               </div>
+            </div>
               <div className="flex items-center gap-2">
                 {order.transactionId?.toLowerCase().startsWith("paid") && (
                   <button

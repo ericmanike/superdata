@@ -50,16 +50,27 @@ export default async function OrdersPage() {
               className="p-5 transition-colors hover:bg-slate-50"
             >
               <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <p className="text-base font-bold text-slate-900">
-                    {order.network} • {order.bundle}
-                  </p>
-                  <p className="text-sm font-medium text-slate-500">{order.phone}</p>
-                  <CopyButton
-                    text={order.transactionId}
-                    prefix="ORDER ID:"
-                    className="text-xs font-bold text-slate-400"
-                  />
+                <div className="flex items-center gap-4">
+                  <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl font-black text-sm shadow-xs ${
+                    order.network?.toUpperCase().includes('MTN')
+                      ? 'bg-[#feb400] text-slate-950'
+                      : order.network?.toUpperCase().includes('TELECEL')
+                      ? 'bg-[#df0000] text-white'
+                      : 'bg-[#0066b3] text-white'
+                  }`}>
+                    {order.network?.[0] || 'N'}
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-base font-bold text-slate-900">
+                      {order.network} • {order.bundle}
+                    </p>
+                    <p className="text-sm font-medium text-slate-500">{order.phone}</p>
+                    <CopyButton
+                      text={order.transactionId}
+                      prefix="ORDER ID:"
+                      className="text-xs font-bold text-slate-400"
+                    />
+                  </div>
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <p className="font-bold text-slate-900 text-xl">₵{order.amount.toFixed(2)}</p>

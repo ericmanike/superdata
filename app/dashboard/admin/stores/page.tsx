@@ -905,8 +905,21 @@ export default function AdminStoresPage() {
                                 <td className="px-4 py-2.5 font-mono text-zinc-600 truncate max-w-[120px]">
                                   {ord.transaction_id || ord.transactionId}
                                 </td>
-                                <td className="px-4 py-2.5 font-semibold text-zinc-900">
-                                  {ord.bundleName} ({ord.network})
+                                <td className="px-4 py-2.5">
+                                  <div className="flex items-center gap-2">
+                                    <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md font-black text-[11px] shadow-xs ${
+                                      ord.network?.toUpperCase().includes('MTN')
+                                        ? 'bg-[#feb400] text-slate-950'
+                                        : ord.network?.toUpperCase().includes('TELECEL')
+                                        ? 'bg-[#df0000] text-white'
+                                        : 'bg-[#0066b3] text-white'
+                                    }`}>
+                                      {ord.network?.[0] || 'N'}
+                                    </span>
+                                    <span className="font-semibold text-zinc-900 text-sm">
+                                      {ord.bundleName} <span className="text-xs text-zinc-500 font-normal">({ord.network})</span>
+                                    </span>
+                                  </div>
                                 </td>
                                 <td className="px-4 py-2.5 font-mono text-zinc-700">{ord.phoneNumber}</td>
                                 <td className="px-4 py-2.5 font-bold text-zinc-900">{formatCurrency(ord.price)}</td>

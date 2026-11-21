@@ -264,12 +264,29 @@ export default function AdminTransactionsPage() {
                 </div>
 
                 <div className="flex items-center justify-between border-t border-slate-200/60 pt-2 text-slate-600 font-medium text-[11px] gap-2">
-                  <span className="truncate">{tx.description || "Wallet Top-up"}</span>
+                  <div className="min-w-0 flex-1 truncate">
+                    <span
+                      className="font-bold text-slate-800 uppercase mr-1.5"
+                      title={tx.phone || tx.paymentMethod || "MOOLRE"}
+                    >
+                      {(tx.phone || tx.paymentMethod || "MOOLRE").length > 10
+                        ? (tx.phone || tx.paymentMethod || "MOOLRE").slice(0, 10) + "..."
+                        : tx.phone || tx.paymentMethod || "MOOLRE"}
+                    </span>
+                    <span
+                      className="text-slate-500 truncate"
+                      title={tx.description || "Wallet Top-up"}
+                    >
+                      {(tx.description || "Wallet Top-up").length > 16
+                        ? (tx.description || "Wallet Top-up").slice(0, 16) + "..."
+                        : tx.description || "Wallet Top-up"}
+                    </span>
+                  </div>
                   <span className="text-slate-400 shrink-0">{new Date(tx.date).toLocaleDateString()}</span>
                 </div>
 
                 <div className="pt-1 min-w-0 overflow-hidden">
-                  <CopyButton text={tx.id} prefix="REF:" className="text-[10px] font-mono text-slate-500 max-w-full truncate" />
+                  <CopyButton text={tx.id} prefix="REF:" truncateLength={12} className="text-[10px] font-mono text-slate-500 max-w-full truncate" />
                 </div>
               </div>
             );
@@ -281,13 +298,13 @@ export default function AdminTransactionsPage() {
 
         {/* Tablet & Desktop View: Responsive Horizontally Scrollable Table */}
         <div className="hidden md:block w-full max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs min-w-0">
-          <table className="w-full min-w-[950px] text-left border-collapse table-auto">
+          <table className="w-full min-w-[850px] text-left border-collapse table-auto">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th className="px-4 py-3.5 whitespace-nowrap w-[110px]">Type</th>
-                <th className="px-4 py-3.5 whitespace-nowrap min-w-[180px]">Customer / User</th>
-                <th className="px-4 py-3.5 whitespace-nowrap min-w-[220px]">Gateway / Method</th>
-                <th className="px-4 py-3.5 whitespace-nowrap min-w-[260px]">Reference ID</th>
+                <th className="px-4 py-3.5 whitespace-nowrap min-w-[170px]">Customer / User</th>
+                <th className="px-4 py-3.5 whitespace-nowrap w-[150px]">Gateway / Method</th>
+                <th className="px-4 py-3.5 whitespace-nowrap w-[170px]">Reference ID</th>
                 <th className="px-4 py-3.5 text-right whitespace-nowrap w-[140px]">Amount Credited</th>
                 <th className="px-4 py-3.5 whitespace-nowrap w-[180px]">Date</th>
                 <th className="px-4 py-3.5 text-center whitespace-nowrap w-[110px]">Status</th>
@@ -305,25 +322,38 @@ export default function AdminTransactionsPage() {
                         <ArrowDownLeft className="h-3 w-3" /> Top-up
                       </span>
                     </td>
-                    <td className="px-4 py-4 min-w-[180px]">
+                    <td className="px-4 py-4 min-w-[170px]">
                       <div className="min-w-0">
                         <p className="font-bold text-slate-900 text-sm truncate">{tx.userName}</p>
                         <p className="text-xs text-slate-500 truncate">{tx.userId}</p>
                       </div>
                     </td>
-                    <td className="px-4 py-4 min-w-[220px]">
-                      <div className="min-w-0">
-                        <p className="font-semibold text-slate-900 text-sm truncate">
-                          {tx.phone || "MOOLRE"}
+                    <td className="px-4 py-4 w-[150px]">
+                      <div className="min-w-0 max-w-[140px]">
+                        <p
+                          className="font-semibold text-slate-900 text-sm truncate"
+                          title={tx.phone || tx.paymentMethod || "MOOLRE"}
+                        >
+                          {(tx.phone || tx.paymentMethod || "MOOLRE").length > 10
+                            ? (tx.phone || tx.paymentMethod || "MOOLRE").slice(0, 10) + "..."
+                            : tx.phone || tx.paymentMethod || "MOOLRE"}
                         </p>
-                        <p className="text-xs text-slate-500 truncate">{tx.description || "Wallet deposit"}</p>
+                        <p
+                          className="text-xs text-slate-500 truncate"
+                          title={tx.description || "Wallet deposit"}
+                        >
+                          {(tx.description || "Wallet deposit").length > 16
+                            ? (tx.description || "Wallet deposit").slice(0, 16) + "..."
+                            : tx.description || "Wallet deposit"}
+                        </p>
                       </div>
                     </td>
-                    <td className="px-4 py-4 min-w-[260px]">
-                      <div className="min-w-0">
+                    <td className="px-4 py-4 w-[170px]">
+                      <div className="min-w-0 max-w-[160px]">
                         <CopyButton
                           text={tx.id}
                           prefix="REF:"
+                          truncateLength={12}
                           className="text-xs font-mono font-semibold text-slate-600 truncate max-w-full"
                         />
                       </div>

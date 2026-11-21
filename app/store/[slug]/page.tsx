@@ -306,14 +306,25 @@ const handlePayment = async () => {
                         </p>
                         <div className="divide-y divide-white/10 max-h-[280px] overflow-y-auto pr-1 space-y-3">
                           {trackingResult.map((order: any, idx: number) => (
-                            <div key={order.transaction_id || idx} className="pt-2 first:pt-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                              <div>
-                                <div className="flex items-center gap-2">
-                                  <span className="font-bold text-white">{order.network} {order.bundleName}</span>
-                                  <span className="text-[10px] font-mono text-slate-400">#{order.transaction_id ? (order.transaction_id.length > 10 ? order.transaction_id.slice(0, 10) + "..." : order.transaction_id) : ""}</span>
+                            <div key={order.transaction_id || idx} className="pt-2.5 first:pt-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                              <div className="flex items-center gap-3">
+                                <div className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-xs font-black shadow-xs ${
+                                  order.network?.toUpperCase().includes('MTN')
+                                    ? 'bg-[#feb400] text-slate-950'
+                                    : order.network?.toUpperCase().includes('TELECEL')
+                                    ? 'bg-[#df0000] text-white'
+                                    : 'bg-[#0066b3] text-white'
+                                }`}>
+                                  {order.network?.[0] || 'N'}
                                 </div>
-                                <div className="text-[10px] text-slate-300 mt-0.5">
-                                  Recipient: {order.phoneNumber} • {new Date(order.createdAt).toLocaleString()}
+                                <div>
+                                  <div className="flex items-center gap-2">
+                                    <span className="font-bold text-white">{order.network} {order.bundleName}</span>
+                                    <span className="text-[10px] font-mono text-slate-400">#{order.transaction_id ? (order.transaction_id.length > 10 ? order.transaction_id.slice(0, 10) + "..." : order.transaction_id) : ""}</span>
+                                  </div>
+                                  <div className="text-[10px] text-slate-300 mt-0.5">
+                                    Recipient: {order.phoneNumber} • {new Date(order.createdAt).toLocaleString()}
+                                  </div>
                                 </div>
                               </div>
                               <div className="flex items-center justify-between sm:justify-end gap-3">

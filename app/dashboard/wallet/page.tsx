@@ -100,13 +100,24 @@ export default async function WalletPage() {
           {transactions.map((tx) => (
             <div
               key={tx.id}
-              className="flex items-center justify-between py-3 text-base text-slate-700"
+              className="flex items-center justify-between py-3.5 text-base text-slate-700"
             >
-              <div>
-                <p className="font-semibold text-slate-900">
-                  {tx.network} • {tx.bundle}
-                </p>
-                <p className="text-sm text-slate-500">{tx.phone}</p>
+              <div className="flex items-center gap-3.5">
+                <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl font-black text-sm shadow-xs ${
+                  tx.network?.toUpperCase().includes('MTN')
+                    ? 'bg-[#feb400] text-slate-950'
+                    : tx.network?.toUpperCase().includes('TELECEL')
+                    ? 'bg-[#df0000] text-white'
+                    : 'bg-[#0066b3] text-white'
+                }`}>
+                  {tx.network?.[0] || 'N'}
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-900">
+                    {tx.network} • {tx.bundle}
+                  </p>
+                  <p className="text-sm text-slate-500">{tx.phone}</p>
+                </div>
               </div>
               <div className="text-right">
                 <p className="font-semibold text-slate-900">₵{tx.amount}</p>

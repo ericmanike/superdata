@@ -41,7 +41,7 @@ export function BundleCard({
         <div className="text-2xl font-bold text-slate-900">{bundle.size}</div>
         <div className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-emerald-600 bg-emerald-50 w-fit px-2 py-0.5 rounded-md mt-1">
           <Check size={10} strokeWidth={3} />
-          <span>None expire</span>
+          <span>Valid for 90 days</span>
         </div>
       </div>
       <button
@@ -51,7 +51,7 @@ export function BundleCard({
           console.log("Button clicked:", bundle);
           onSelect(bundle);
         }}
-        className="mt-4 inline-flex items-center justify-center rounded-xl bg-[#1e3a8a] px-4 py-2 text-sm font-semibold text-white"
+        className="mt-4 inline-flex items-center justify-center  bg-[#1e3a8a] px-4 py-2 text-sm font-semibold text-white"
       >
         Buy now
       </button>
