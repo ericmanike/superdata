@@ -4,9 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
-import {  Loader2, Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { Loader2, Eye, EyeOff, ArrowLeft, UserPlus } from "lucide-react";
 import { signIn } from "next-auth/react";
-
 import { toast } from "react-toastify";
 
 export default function RegisterPage() {
@@ -43,16 +42,12 @@ export default function RegisterPage() {
                 throw new Error(data.message || "Something went wrong");
             }
 
-            
-
             const email = formData?.email;
             const password = formData?.password;
             if (!email || !password) {
                 toast.error("Something went wrong: missing email and password");
                 return;
             }
-
-
 
             const Loginres = await signIn("credentials", {
                 email: email.trim(),
@@ -75,67 +70,85 @@ export default function RegisterPage() {
     };
 
     return (
-        <div className="flex items-center justify-center h-screen overflow-y-auto  px-4" >
-            <Card className="w-full max-w-md border-2 border-slate-400 bg-white relative">
+        <div className="min-h-screen py-10 sm:py-16 px-4 flex items-center justify-center bg-slate-100/60">
+            <Card className="w-full max-w-md rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-6 sm:p-9 shadow-xl relative">
                 <Link
                     href="/"
-                    className="absolute left-6 top-6 p-2 rounded-full hover:bg-slate-100 transition-colors group"
+                    className="absolute left-5 top-5 sm:left-6 sm:top-6 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                    title="Back to home"
                 >
-                    <ArrowLeft className="h-5 w-5 text-slate-500 group-hover:text-slate-700" />
+                    <ArrowLeft className="h-5 w-5" />
                 </Link>
-                <CardHeader className="text-center">
-                  
-                    <CardTitle className="text-2xl text-slate-900">Create Account</CardTitle>
-                    <p className="text-slate-500 text-sm mt-2">Join us  to stay connected</p>
+
+                <CardHeader className="text-center pt-2 sm:pt-4 pb-2">
+                    <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#162B64] flex items-center justify-center mx-auto mb-3 shadow-xs">
+                        <UserPlus className="h-6 w-6" />
+                    </div>
+                    <CardTitle className="text-2xl sm:text-3xl text-slate-900 font-black tracking-tight">
+                        Create Account
+                    </CardTitle>
+                    <p className="text-slate-500 text-xs sm:text-sm mt-1.5 font-medium">
+                        Join us to buy bundles and track your orders
+                    </p>
                 </CardHeader>
-                <CardContent>
+
+                <CardContent className="pt-2">
                     <form onSubmit={handleSubmit} className="space-y-4">
                         {error && (
-                            <div className="p-3 text-sm text-red-500 bg-red-50 rounded-lg border border-red-100 w-full text-center">
+                            <div className="p-3.5 text-xs sm:text-sm font-semibold text-red-600 bg-red-50 rounded-xl border border-red-100 w-full text-center">
                                 {error}
                             </div>
                         )}
 
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium text-slate-900">Full Name</label>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-bold uppercase tracking-wider text-slate-700 pl-0.5">
+                                Full Name
+                            </label>
                             <input
                                 name="name"
                                 type="text"
                                 required
                                 value={formData.name}
                                 onChange={handleChange}
-                                className="w-full px-4 py-2 text-black rounded-lg border border-slate-300 bg-white/10 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-white transition-all"
+                                className="w-full px-4 py-3 text-slate-900 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium placeholder-slate-400 focus:border-[#162B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#162B64]/15 transition-all"
                                 placeholder="Your Name"
                             />
                         </div>
 
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium text-slate-900">Email</label>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-bold uppercase tracking-wider text-slate-700 pl-0.5">
+                                Email Address
+                            </label>
                             <input
                                 name="email"
                                 type="email"
                                 required
                                 value={formData.email}
                                 onChange={handleChange}
-                                className="w-full px-4 py-2 text-black rounded-lg border border-slate-300 bg-white/10 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-white transition-all"
-                                placeholder="your email@example.com"
+                                className="w-full px-4 py-3 text-slate-900 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium placeholder-slate-400 focus:border-[#162B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#162B64]/15 transition-all"
+                                placeholder="name@example.com"
                             />
                         </div> 
 
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium text-slate-900">Phone Number</label>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-bold uppercase tracking-wider text-slate-700 pl-0.5">
+                                Phone Number
+                            </label>
                             <input
                                 name="phone"
                                 type="tel"
+                                required
                                 value={formData.phone}
                                 onChange={handleChange}
-                                className="w-full px-4 py-2 text-black rounded-lg border border-slate-300 bg-white/10 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-white transition-all"
+                                className="w-full px-4 py-3 text-slate-900 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium placeholder-slate-400 focus:border-[#162B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#162B64]/15 transition-all"
                                 placeholder="024XXXXXXX"
                             />
                         </div>
 
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium text-slate-900">Password</label>
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-bold uppercase tracking-wider text-slate-700 pl-0.5">
+                                Password
+                            </label>
                             <div className="relative">
                                 <input
                                     name="password"
@@ -143,13 +156,13 @@ export default function RegisterPage() {
                                     required
                                     value={formData.password}
                                     onChange={handleChange}
-                                    className="w-full px-4 py-2 text-black rounded-lg border border-slate-300 bg-white/10 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-white transition-all pr-10"
-                                    placeholder="Create a password"
+                                    className="w-full px-4 py-3 text-slate-900 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium placeholder-slate-400 focus:border-[#162B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#162B64]/15 transition-all pr-11"
+                                    placeholder="Create a strong password"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none"
+                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer"
                                 >
                                     {showPassword ? (
                                         <EyeOff className="h-5 w-5" />
@@ -163,20 +176,27 @@ export default function RegisterPage() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full py-2.5 bg-[#162B64] hover:bg-[#162B64]/90 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                            className="w-full cursor-pointer py-3.5 mt-2 bg-[#162B64] hover:bg-[#162B64]/90 text-white rounded-xl font-bold text-sm tracking-wide transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
                         >
-                            {loading ? <Loader2 className="animate-spin" size={20} /> : "Create Account"}
+                            {loading ? (
+                                <>
+                                    <Loader2 className="animate-spin h-5 w-5 text-white" />
+                                    <span>Creating Account...</span>
+                                </>
+                            ) : (
+                                "Create Account"
+                            )}
                         </button>
                     </form>
 
-                    <p className="text-center mt-6 text-sm text-slate-500">
+                    <p className="text-center mt-6 text-xs sm:text-sm text-slate-500 font-medium">
                         Already have an account?{" "}
-                        <Link href="/auth/login" className="text-blue-600 hover:underline font-bold">
+                        <Link href="/auth/login" className="text-[#162B64] hover:underline font-bold">
                             Sign In
                         </Link>
                     </p>
                 </CardContent>
             </Card>
-        </div >
+        </div>
     );
 }

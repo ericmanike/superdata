@@ -70,65 +70,6 @@ export default function Home() {
 
 
 
-        <section
-          id="pricing"
-          className="mt-16 grid gap-10 lg:grid-cols-[1fr_1.1fr]"
-        >
-          <div className="space-y-4">
-            <h2 className="text-3xl font-bold text-slate-900">Bundles preview</h2>
-            <p className="text-slate-700">
-              Transparent pricing across every network. Build custom bundles in
-              the dashboard.
-            </p>
-            <ul className="space-y-5 text-lg font-bold text-slate-800">
-              <li className="flex items-center gap-3">
-                <BadgeCheck className="h-6 w-6 text-[#1e3a8a] flex-shrink-0" />
-                <span>Real-time availability & instant confirmation</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <BadgeCheck className="h-6 w-6 text-[#1e3a8a] flex-shrink-0" />
-                <span>Volume pricing for agents and teams</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <BadgeCheck className="h-6 w-6 text-[#1e3a8a] flex-shrink-0" />
-                <span>Wallet-first checkout to minimize card fees</span>
-              </li>
-            </ul>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {bundles.map((bundle) => {
-              const networkColors: { [key: string]: { border: string, bg: string, text: string } } = {
-                'MTN': { border: 'border-l-[#FFCC00]', bg: 'bg-[#FFCC00]/5', text: 'text-[#8B7200]' },
-                'AirtelTigo': { border: 'border-l-[#0072bc]', bg: 'bg-[#0072bc]/5', text: 'text-[#005a96]' },
-                'Telecel': { border: 'border-l-[#E60000]', bg: 'bg-[#E60000]/5', text: 'text-[#b30000]' }
-              };
-              const colors = networkColors[bundle.network] || { border: 'border-l-slate-200', bg: 'bg-white', text: 'text-slate-600' };
-
-              return (
-                <div
-                  key={bundle.size + bundle.network}
-                  className={`rounded-2xl border border-slate-200 border-l-4 ${colors.border} ${colors.bg} p-6 transition-all hover:shadow-md`}
-                >
-                  <p className={`text-xs font-bold uppercase tracking-wider ${colors.text}`}>{bundle.network}</p>
-                  <div className="mt-2 text-2xl font-black text-slate-900">
-                    {bundle.size}
-                  </div>
-                  <div className="mt-6 flex items-center justify-between">
-                    <span className="text-xl font-bold text-slate-900">
-                      {bundle.price}
-                    </span>
-                    <Link
-                      href="/dashboard/buy-data"
-                      className={`rounded-full  px-4 py-2 text-xs font-bold text-white transition ${colors.text}`}
-                    >
-                      Buy now →
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
 
         <section className="mt-16 rounded-3xl border border-slate-200 bg-white p-10">
           <h2 className="text-3xl font-bold text-slate-900">How it works</h2>

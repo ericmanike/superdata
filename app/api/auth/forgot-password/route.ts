@@ -63,12 +63,12 @@ export async function POST(req: Request) {
         const emailResult = await resend.emails.send({
             from: 'info@nyamekyeloans.com',
             to: email,
-            subject: 'Password Reset - RiskWhiz',
+            subject: 'Password Reset - HUBSITEDATA',
             html: `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
                     <h2 style="color: #2563eb;">Password Reset Request</h2>
                     <p>Hi ${user.name},</p>
-                    <p>You requested a password reset for your RiskWhiz account.</p>
+                    <p>You requested a password reset for your HUBSITEDATA account.</p>
                     <p>Click the button below to reset your password:</p>
                     <a href="${resetUrl}" 
                        style="display: inline-block; background-color: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; margin: 16px 0;">
