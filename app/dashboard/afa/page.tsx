@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import Link from "next/link";
+import { toast } from "react-toastify";
 
 export default function AFAOrdersPage() {
   const { data, refreshData } = useDashboard();
@@ -91,23 +92,33 @@ export default function AFAOrdersPage() {
     setSubmitSuccess(null);
 
     if (!isNameValid) {
-      setSubmitError("Please enter your Full Name as it appears on your Ghana Card.");
+      const msg = "Please enter your Full Name as it appears on your Ghana Card.";
+      setSubmitError(msg);
+      toast.error(msg);
       return;
     }
     if (!isPhoneValid) {
-      setSubmitError("Please enter a valid 10-digit phone number.");
+      const msg = "Please enter a valid 10-digit phone number.";
+      setSubmitError(msg);
+      toast.error(msg);
       return;
     }
     if (!isGhanaCardValid) {
-      setSubmitError("Please enter a valid Ghana Card number in the format: GHA-XXXXXXXXX-X.");
+      const msg = "Please enter a valid Ghana Card number in the format: GHA-XXXXXXXXX-X.";
+      setSubmitError(msg);
+      toast.error(msg);
       return;
     }
     if (!isLocationValid) {
-      setSubmitError("Please enter a detailed location or address (minimum 3 characters).");
+      const msg = "Please enter a detailed location or address (minimum 3 characters).";
+      setSubmitError(msg);
+      toast.error(msg);
       return;
     }
     if (isBalanceInsufficient) {
-      setSubmitError(`Insufficient wallet balance. Available balance: ${formatCurrency(walletBalance)}. Required: ${formatCurrency(AFA_REGISTRATION_PRICE)}.`);
+      const msg = `Insufficient wallet balance. Available balance: ${formatCurrency(walletBalance)}. Required: ${formatCurrency(AFA_REGISTRATION_PRICE)}.`;
+      setSubmitError(msg);
+      toast.error(msg);
       return;
     }
 
@@ -132,11 +143,11 @@ export default function AFAOrdersPage() {
         throw new Error(responseData.error || "Failed to process AFA Registration.");
       }
 
-      setSubmitSuccess(
-        `AFA Registration successful for ${fullName} (${phoneNumber}). Wallet debited ${formatCurrency(
-          AFA_REGISTRATION_PRICE
-        )}.`
-      );
+      const successMsg = `AFA Registration successful for ${fullName} (${phoneNumber}). Wallet debited ${formatCurrency(
+        AFA_REGISTRATION_PRICE
+      )}.`;
+      setSubmitSuccess(successMsg);
+      toast.success(successMsg);
 
       // Trigger context refresh to sync stats, orders, and transactions with DB
       if (refreshData) {
@@ -149,7 +160,9 @@ export default function AFAOrdersPage() {
       setGhanaCard("");
       setLocation("");
     } catch (err: any) {
-      setSubmitError(err.message || "Failed to process AFA Registration.");
+      const errorMsg = err.message || "Failed to process AFA Registration.";
+      setSubmitError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setIsSubmitting(false);
     }
