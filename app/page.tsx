@@ -118,9 +118,7 @@ export default function Home() {
             <a href="#features" className="hover:text-white">
               Features
             </a>
-            <a href="#pricing" className="hover:text-white">
-              Pricing
-            </a>
+
             <Link href="/dashboard" className="hover:text-white">
               Dashboard
             </Link>

@@ -89,16 +89,18 @@ export default function LoginPage() {
 
     return (
         <div className="min-h-screen py-10 sm:py-16 px-4 flex items-center justify-center bg-slate-100/60">
-            <Card className="w-full max-w-md rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-6 sm:p-9 shadow-xl relative">
-                <Link
-                    href="/"
-                    className="absolute left-5 top-5 sm:left-6 sm:top-6 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-                    title="Back to home"
-                >
-                    <ArrowLeft className="h-5 w-5" />
-                </Link>
+            <Card className="w-full max-w-md rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-6 sm:p-9 shadow-xl">
+                <div className="flex items-center justify-start mb-2">
+                    <Link
+                        href="/"
+                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-colors group cursor-pointer"
+                    >
+                        <ArrowLeft className="h-4 w-4 text-[#162B64] group-hover:-translate-x-0.5 transition-transform" />
+                        <span>Back</span>
+                    </Link>
+                </div>
 
-                <CardHeader className="text-center pt-2 sm:pt-4 pb-2">
+                <CardHeader className="text-center pt-1 pb-2">
                     <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#162B64] flex items-center justify-center mx-auto mb-3 shadow-xs">
                         <LogIn className="h-6 w-6" />
                     </div>

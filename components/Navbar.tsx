@@ -26,10 +26,7 @@ export function Navbar() {
           <a href="#home" className="text-white/90 hover:text-white transition">
             Home
           </a>
-        
-          <a href="#pricing" className="text-white/90 hover:text-white transition">
-            See Pricing
-          </a>
+     
           <a href="https://wa.me/233531727714" target="_blank" className="text-white/90 hover:text-white transition flex items-center gap-2">
           <MessageSquareCheck/> Contact  Us
           </a> 
@@ -69,21 +66,7 @@ export function Navbar() {
 
         {/* Mobile: Get Started / Dashboard + Hamburger */}
         <div className="flex items-center gap-2 md:hidden">
-          {session ? (
-            <Link
-              href="/dashboard"
-              className="rounded-full bg-white px-4 py-2 text-sm font-bold !text-slate-900 transition hover:translate-y-0.5 shadow-sm"
-            >
-              Dashboard
-            </Link>
-          ) : (
-            <Link
-              href="/auth/register"
-              className="rounded-full bg-white px-4 py-2 text-sm font-semibold !text-slate-900 transition hover:translate-y-0.5 shadow-sm"
-            >
-              Create Account
-            </Link>
-          )}
+        
           <button
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
@@ -132,7 +115,7 @@ export function Navbar() {
               <Link
                 href="/dashboard"
                 onClick={() => setMenuOpen(false)}
-                className="block w-full rounded-full bg-white py-2.5 text-center text-sm font-bold !text-slate-900 transition shadow-sm"
+                className="block w-full  bg-white py-2.5 text-center text-sm font-bold !text-slate-900 transition shadow-sm"
               >
                 Dashboard
               </Link>
@@ -141,14 +124,14 @@ export function Navbar() {
                 <Link
                   href="/auth/login"
                   onClick={() => setMenuOpen(false)}
-                  className="block w-full rounded-full py-2.5 text-center text-sm font-semibold text-white/90 ring-1 ring-white/40 transition hover:text-white"
+                  className="block w-full  py-2.5 text-center text-sm font-semibold text-white/90 ring-1 ring-white/40 transition hover:text-white"
                 >
                   Login
                 </Link>
                 <Link
                   href="/auth/register"
                   onClick={() => setMenuOpen(false)}
-                  className="block w-full rounded-full bg-white py-2.5 text-center text-sm font-bold !text-slate-900 transition shadow-sm"
+                  className="block w-full  bg-white py-2.5 text-center text-sm font-bold !text-slate-900 transition shadow-sm"
                 >
                   Create Account
                 </Link>
