@@ -85,17 +85,35 @@ export async function POST(request: Request) {
       location: location.trim(),
     });
 
+    // Call Datarjust Bulk Purchase API for fulfillment
+    const apiKey = process.env.DATARJUST_API_KEY || "YOUR_API_KEY";
+    const bundleId = Number(process.env.DATARJUST_AFA_BUNDLE_ID || 1);
 
-    
+    try {
+      const response = await fetch("https://datarjust.com/api/bulk-purchase", {
+        method: "POST",
+        headers: {
+          "X-API-Key": apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          orders: [
+            { bundle_id: bundleId, recipient: phoneNumber.trim() },
+          ],
+        }),
+      });
 
+      const data = await response.json().catch(() => ({}));
+      console.log("Datarjust AFA purchase response:", data);
 
-
-
-
-
-
-
-    // Create Transaction Log
+      // If it goes through, change the status to processing
+      if (response.ok && (data.status === "success" || data.success || !data.error)) {
+        order.status = "processing";
+        await order.save();
+      }
+    } catch (providerError: any) {
+      console.error("Datarjust bulk-purchase API error:", providerError);
+    }    // Create Transaction Log
     await Transaction.create({
       user: user._id,
       type: "purchase",
