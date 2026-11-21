@@ -74,10 +74,10 @@ export default async function DashboardHome() {
       {
       label: "My balance",
       value: `₵${wallet.balance.toFixed(2)}`,
-      change: "Available to spend",
+      change: "Available ",
     },
-    { label: "Total orders", value: orders.length, change: "All time" },
-    { label: "Pending orders", value: orders.filter((o:any) => o.status !== "Delivered").length, change: "Awaiting fulfillment" }
+    { label: "Total orders", value: orders.length, change: "Orders" },
+    { label: "Pending orders", value: orders.filter((o:any) => o.status !== "Delivered").length, change: "Awaiting delivery" }
   
   ];
 
