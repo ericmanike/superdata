@@ -68,10 +68,7 @@ export default function StorefrontPage() {
   };
 
 const handlePayment = async () => {
-    if (!session?.user?.email) {
-      toast.error("Please login to purchase");
-      return;
-    }
+   
     if (!buyPhoneNumber) {
       toast.error("Please enter a phone number");
       return;
@@ -96,7 +93,7 @@ const handlePayment = async () => {
         publicKey,
         accountNumber,
         amount: buyBundle.price,
-        email: session.user.email,
+        email: `${buyPhoneNumber}@hubdatasite.com`,
         externalRef: reference,
         currency: "GHS",
     
