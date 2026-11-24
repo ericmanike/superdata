@@ -482,13 +482,13 @@ export default function AdminStoresPage() {
                       <div className="min-w-0 max-w-[220px]">
                         <p className="font-bold text-zinc-900 text-xs truncate" title={store.storeName}>{store.storeName}</p>
                         <a
-                          href={`https://nexadatagh.com/store/${store.slug}`}
+                          href={`https://www.hubsitedata.com/store/${store.slug}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-[11px] text-slate-500 hover:text-blue-600 font-mono truncate block transition-colors"
-                          title={`https://nexadatagh.com/store/${store.slug}`}
+                          title={`https://www.hubsitedata.com/store/${store.slug}`}
                         >
-                          nexadatagh.com/store/{store.slug}
+                          hubsitedata.com/store/{store.slug}
                         </a>
                       </div>
                     </div>
@@ -614,13 +614,13 @@ export default function AdminStoresPage() {
                   <div className="min-w-0 max-w-[180px] sm:max-w-[240px]">
                     <p className="font-bold text-zinc-900 text-sm truncate" title={store.storeName}>{store.storeName}</p>
                     <a
-                      href={`https://nexadatagh.com/store/${store.slug}`}
+                      href={`https://www.hubsitedata.com/store/${store.slug}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs text-slate-600 hover:text-blue-600 font-mono truncate block transition-colors"
-                      title={`https://nexadatagh.com/store/${store.slug}`}
+                      title={`https://www.hubsitedata.com/store/${store.slug}`}
                     >
-                      nexadatagh.com/store/{store.slug}
+                      www.hubsitedata.com/store/{store.slug}
                     </a>
                     <p className="text-xs text-zinc-500 mt-0.5 truncate">{store.user?.name || "Unknown Owner"}</p>
                   </div>
