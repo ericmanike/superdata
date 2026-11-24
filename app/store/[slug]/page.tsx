@@ -114,7 +114,7 @@ const handlePayment = async () => {
           toast.info("Payment cancelled");
           
   console.log("Moolre checkout", reference);
-  alert(reference)
+
           setIsPurchasing(false);
         },
         onError: (err: any) => {
