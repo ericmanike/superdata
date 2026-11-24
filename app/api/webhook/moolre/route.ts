@@ -128,7 +128,7 @@ export async function POST(req: NextRequest) {
 
  const  agentRef = reference.replace("agent_","")
 
-const [bundleId,agentId,phoneNumber]  = agentRef.split("_")
+const [date, bundleId,agentId,phoneNumber]  = agentRef.split("_")
 
 console.log(
   "bundle id", bundleId,
