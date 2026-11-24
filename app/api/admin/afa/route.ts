@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/mongoose";
 import Order from "@/lib/models/Order";
+import AfaOrder from "@/lib/models/AfaOrder";
 import Setting from "@/lib/models/Setting";
 import User from "@/lib/models/User";
 
@@ -19,7 +20,15 @@ export async function GET() {
     await dbConnect();
     const _u = User; // register model for population
 
-    const orders = await Order.find({
+    // Fetch primary AfaOrder records
+    const afaOrders = await AfaOrder.find()
+      .populate("user", "name email phone role")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    // Fetch any legacy AFA orders from Order collection
+    const afaTxIds = new Set(afaOrders.map((o) => o.transaction_id));
+    const legacyOrders = await Order.find({
       $or: [
         { bundleName: { $regex: /AFA/i } },
         { transaction_id: { $regex: /AFA/i } },
@@ -27,9 +36,15 @@ export async function GET() {
       ],
     })
       .populate("user", "name email phone role")
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .lean();
 
-    return NextResponse.json(orders);
+    const combinedOrders = [
+      ...afaOrders,
+      ...legacyOrders.filter((o) => !afaTxIds.has(o.transaction_id)),
+    ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+    return NextResponse.json(combinedOrders);
   } catch (error: any) {
     console.error("Error fetching AFA orders:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
@@ -83,11 +98,27 @@ export async function PATCH(request: Request) {
     await dbConnect();
     const _u = User;
 
-    const updatedOrder = await Order.findByIdAndUpdate(
+    let updatedOrder: any = await AfaOrder.findByIdAndUpdate(
       id,
       { status },
       { new: true }
     ).populate("user", "name email phone role");
+
+    if (updatedOrder?.transaction_id) {
+      await Order.findOneAndUpdate(
+        { transaction_id: updatedOrder.transaction_id },
+        { status }
+      ).catch(() => {});
+    }
+
+    if (!updatedOrder) {
+      // Fallback to legacy Order
+      updatedOrder = await Order.findByIdAndUpdate(
+        id,
+        { status },
+        { new: true }
+      ).populate("user", "name email phone role");
+    }
 
     if (!updatedOrder) {
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
@@ -117,8 +148,13 @@ export async function DELETE(request: Request) {
 
     await dbConnect();
 
-    const deleted = await Order.findByIdAndDelete(id);
-    if (!deleted) {
+    const deletedAfa = await AfaOrder.findByIdAndDelete(id);
+    if (deletedAfa?.transaction_id) {
+      await Order.findOneAndDelete({ transaction_id: deletedAfa.transaction_id }).catch(() => {});
+    }
+    const deletedOrder = await Order.findByIdAndDelete(id).catch(() => null);
+
+    if (!deletedAfa && !deletedOrder) {
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
 

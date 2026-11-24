@@ -4,22 +4,56 @@ import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/mongoose";
 import User from "@/lib/models/User";
 import Order from "@/lib/models/Order";
+import AfaOrder from "@/lib/models/AfaOrder";
 import Transaction from "@/lib/models/Transaction";
 import Setting from "@/lib/models/Setting";
 
 
 export const dynamic = "force-dynamic";
 
-// GET /api/afa - Fetch the current AFA registration price
+// GET /api/afa - Fetch the current AFA registration price and current user's AFA orders
 export async function GET() {
   try {
     await dbConnect();
     const afaPriceDoc = await Setting.findOne({ key: "afaRegistrationPrice" });
     const price = afaPriceDoc && afaPriceDoc.value !== undefined ? Number(afaPriceDoc.value) : 5.0;
-    return NextResponse.json({ price });
+
+    const session = await getServerSession(authOptions);
+    let orders: any[] = [];
+
+    if (session?.user) {
+      const userId = (session.user as any).id;
+      if (userId) {
+        // Query primary AfaOrder collection
+        const afaOrders = await AfaOrder.find({ user: userId })
+          .sort({ createdAt: -1 })
+          .lean();
+
+        const afaTxIds = new Set(afaOrders.map((o) => o.transaction_id));
+
+        // Query legacy Order collection
+        const legacyOrders = await Order.find({
+          user: userId,
+          $or: [
+            { bundleName: { $regex: /AFA/i } },
+            { transaction_id: { $regex: /AFA/i } },
+            { fullName: { $exists: true, $ne: "" } },
+          ],
+        })
+          .sort({ createdAt: -1 })
+          .lean();
+
+        orders = [
+          ...afaOrders,
+          ...legacyOrders.filter((o) => !afaTxIds.has(o.transaction_id)),
+        ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      }
+    }
+
+    return NextResponse.json({ price, orders });
   } catch (error: any) {
-    console.error("Error fetching AFA registration price:", error);
-    return NextResponse.json({ error: "Failed to fetch price" }, { status: 500 });
+    console.error("Error fetching AFA registration data:", error);
+    return NextResponse.json({ error: "Failed to fetch data" }, { status: 500 });
   }
 }
 
@@ -71,19 +105,33 @@ export async function POST(request: Request) {
 
     const newTxId = `AFA-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-    // Create Order
-    const order = await Order.create({
+    // Create primary AfaOrder
+    const afaOrder = await AfaOrder.create({
+      user: user._id,
+      transaction_id: newTxId,
+      fullName: fullName.trim(),
+      phoneNumber: phoneNumber.trim(),
+      ghanaCard: ghanaCard.trim().toUpperCase(),
+      location: location.trim(),
+      network: "MTN",
+      bundleName: "AFA Registration Package",
+      price: AFA_REGISTRATION_PRICE,
+      status: "pending",
+    });
+
+    // Also mirror to generic Order collection
+    await Order.create({
       user: user._id,
       transaction_id: newTxId,
       bundleName: "AFA Registration Package",
       network: "MTN",
       price: AFA_REGISTRATION_PRICE, 
-      phoneNumber,
+      phoneNumber: phoneNumber.trim(),
       status: "pending",
       fullName: fullName.trim(),  
       ghanaCard: ghanaCard.trim().toUpperCase(),
       location: location.trim(),
-    });
+    }).catch((err) => console.error("Mirror to Order failed:", err));
 
     // Call Datarjust Bulk Purchase API for fulfillment
     const apiKey = process.env.DATARJUST_API_KEY || "YOUR_API_KEY";
@@ -108,12 +156,23 @@ export async function POST(request: Request) {
 
       // If it goes through, change the status to processing
       if (response.ok && (data.status === "success" || data.success || !data.error)) {
-        order.status = "processing";
-        await order.save();
+        afaOrder.status = "processing";
+        afaOrder.providerResponse = data;
+        await afaOrder.save();
+
+        await Order.findOneAndUpdate(
+          { transaction_id: newTxId },
+          { status: "processing" }
+        ).catch(() => {});
+      } else {
+        afaOrder.providerResponse = data;
+        await afaOrder.save();
       }
     } catch (providerError: any) {
       console.error("Datarjust bulk-purchase API error:", providerError);
-    }    // Create Transaction Log
+    }
+
+    // Create Transaction Log
     await Transaction.create({
       user: user._id,
       type: "purchase",
@@ -128,7 +187,7 @@ export async function POST(request: Request) {
       success: true,
       message: "AFA Registration successful",
       walletBalance: user.walletBalance,
-      order,
+      order: afaOrder,
     });
   } catch (error: any) {
     console.error("AFA registration error:", error);

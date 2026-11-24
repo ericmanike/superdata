@@ -11,8 +11,11 @@ import {
   Info,
   CheckCircle2,
   Loader2,
-  UserPlus
+  UserPlus,
+  ShoppingBag,
+  RefreshCw,
 } from "lucide-react";
+import CopyButton from "@/components/ui/CopyButton";
 import { formatCurrency } from "@/lib/utils";
 import Link from "next/link";
 import { toast } from "react-toastify";
@@ -27,25 +30,33 @@ export default function AFAOrdersPage() {
   const [location, setLocation] = useState("");
 
   const [afaPrice, setAfaPrice] = useState(5.0);
+  const [orders, setOrders] = useState<any[]>([]);
+  const [loadingOrders, setLoadingOrders] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchPrice = async () => {
-      try {
-        const res = await fetch("/api/afa");
-        if (res.ok) {
-          const result = await res.json();
-          if (result.price !== undefined) {
-            setAfaPrice(Number(result.price));
-          }
+  const fetchAfaData = async () => {
+    try {
+      const res = await fetch("/api/afa");
+      if (res.ok) {
+        const result = await res.json();
+        if (result.price !== undefined) {
+          setAfaPrice(Number(result.price));
         }
-      } catch (err) {
-        console.error("Error fetching dynamic AFA price:", err);
+        if (Array.isArray(result.orders)) {
+          setOrders(result.orders);
+        }
       }
-    };
-    fetchPrice();
+    } catch (err) {
+      console.error("Error fetching dynamic AFA data:", err);
+    } finally {
+      setLoadingOrders(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAfaData();
   }, []);
 
   if (!data) return null;
@@ -153,6 +164,7 @@ export default function AFAOrdersPage() {
       if (refreshData) {
         await refreshData();
       }
+      await fetchAfaData();
 
       // Reset form
       setFullName("");
@@ -169,7 +181,7 @@ export default function AFAOrdersPage() {
   };
 
   return (
-    <div className="max-w-xl mx-auto space-y-6 animate-in fade-in duration-300">
+    <div className=" w-[80%] m-auto space-y-6 animate-in fade-in duration-300">
       
       {/* Centered Registration Card (matching image) */}
       <div className="bg-white rounded-[10px] overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">
@@ -338,6 +350,139 @@ export default function AFAOrdersPage() {
             </button>
 
           </form>
+        </div>
+      </div>
+
+      {/* User AFA Orders Section */}
+      <div className="bg-white rounded-[10px] overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">
+        <div className="p-4 sm:p-5 border-b border-zinc-100 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 bg-blue-50 text-[#162B64] rounded-lg">
+              <ShoppingBag size={18} />
+            </div>
+            <div>
+              <h3 className="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                My AFA Registrations
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                  {orders.length}
+                </span>
+              </h3>
+              <p className="text-[11px] text-slate-500 font-medium">Track your submitted AFA registrations and current status</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setLoadingOrders(true);
+              fetchAfaData();
+            }}
+            className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+            title="Refresh registrations"
+          >
+            <RefreshCw size={15} className={loadingOrders ? "animate-spin text-blue-600" : ""} />
+          </button>
+        </div>
+
+        <div className="p-4 sm:p-5">
+          {loadingOrders ? (
+            <div className="py-8 flex flex-col items-center justify-center gap-2 text-slate-400">
+              <Loader2 className="animate-spin h-6 w-6 text-[#162B64]" />
+              <p className="text-xs font-medium">Loading your AFA registrations...</p>
+            </div>
+          ) : orders.length === 0 ? (
+            <div className="py-10 text-center text-slate-400 space-y-2">
+              <ShoppingBag size={32} className="mx-auto opacity-30 text-slate-400" />
+              <p className="text-xs font-semibold text-slate-600">No AFA registrations yet</p>
+              <p className="text-[11px] text-slate-400">Your submitted AFA packages will show here after registration.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {orders.map((order) => {
+                const status = (order.status || "pending").toLowerCase();
+                const statusBadgeClass =
+                  status === "delivered" || status === "completed"
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : status === "processing"
+                    ? "bg-blue-50 text-blue-700 border-blue-200"
+                    : status === "failed"
+                    ? "bg-rose-50 text-rose-700 border-rose-200"
+                    : status === "refunded"
+                    ? "bg-purple-50 text-purple-700 border-purple-200"
+                    : "bg-amber-50 text-amber-700 border-amber-200";
+
+                return (
+                  <div
+                    key={order._id || order.transaction_id}
+                    className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-slate-300 transition-all space-y-3"
+                  >
+                    {/* Header: Transaction ID, Date, and Status */}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-xs font-bold text-slate-700">
+                          #{order.transaction_id}
+                        </span>
+                        <CopyButton text={order.transaction_id} className="text-xs" />
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] text-slate-400 font-medium">
+                          {new Date(order.createdAt).toLocaleDateString(undefined, {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })}
+                        </span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${statusBadgeClass}`}
+                        >
+                          {status}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Registrant details */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-200/60 text-xs">
+                      <div>
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                          Registrant
+                        </span>
+                        <span className="font-bold text-slate-800 block truncate">
+                          {order.fullName || "—"}
+                        </span>
+                        <span className="text-[11px] text-slate-500 font-semibold flex items-center gap-1 mt-0.5">
+                          <Smartphone size={11} className="text-slate-400" />
+                          {order.phoneNumber}
+                        </span>
+                      </div>
+
+                      <div>
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                          Ghana Card
+                        </span>
+                        <span className="font-mono font-bold text-slate-800 text-[11px] block mt-0.5">
+                          {order.ghanaCard || "—"}
+                        </span>
+                        <span className="text-[11px] text-slate-500 font-semibold block mt-0.5 truncate" title={order.location}>
+                          <MapPin size={11} className="inline text-slate-400 mr-1" />
+                          {order.location || "—"}
+                        </span>
+                      </div>
+
+                      <div className="sm:text-right flex sm:flex-col justify-between items-center sm:items-end">
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+                          Fee Paid
+                        </span>
+                        <span className="font-black text-slate-900 text-sm sm:text-base mt-0.5">
+                          {formatCurrency(order.price || afaPrice)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </div>
