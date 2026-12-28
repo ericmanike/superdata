@@ -12,6 +12,8 @@ export const withdrawSchema = {
       return { isValid: false, error: "Invalid request payload." };
     }
 
+
+    
     const amount = Number(data.amount);
     if (isNaN(amount) || amount < 10) {
       return { isValid: false, error: "Withdrawal amount must be at least GH₵ 10.00" };
