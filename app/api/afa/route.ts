@@ -70,11 +70,11 @@ export async function POST(request: Request) {
     const { fullName, phoneNumber, ghanaCard, location } = await request.json();
 
     // Validations
-    if (!fullName || !fullName.trim()) {
-      return NextResponse.json({ error: "Full Name is required" }, { status: 400 });
+    if (!fullName || fullName.trim().length < 3) {
+      return NextResponse.json({ error: "Full Name (min 3 characters) is required" }, { status: 400 });
     }
-    if (!phoneNumber || !/^\d{10}$/.test(phoneNumber)) {
-      return NextResponse.json({ error: "A valid 10-digit phone number is required" }, { status: 400 });
+    if (!phoneNumber || !/^0\d{9}$/.test(phoneNumber)) {
+      return NextResponse.json({ error: "A valid 10-digit phone number starting with 0 is required" }, { status: 400 });
     }
     if (!ghanaCard || !/^GHA-\d{9}-\d$/i.test(ghanaCard)) {
       return NextResponse.json({ error: "A valid Ghana Card number in the format GHA-XXXXXXXXX-X is required" }, { status: 400 });
@@ -133,29 +133,37 @@ export async function POST(request: Request) {
       location: location.trim(),
     }).catch((err) => console.error("Mirror to Order failed:", err));
 
-    // Call Datarjust Bulk Purchase API for fulfillment
-    const apiKey = process.env.DATARJUST_API_KEY || "YOUR_API_KEY";
-    const bundleId = Number(process.env.DATARJUST_AFA_BUNDLE_ID || 1);
-
+    // Submit the registration to the Datarjust AFA API for fulfillment
     try {
-      const response = await fetch("https://datarjust.com/api/bulk-purchase", {
+      const apiKey = process.env.DATARJUST_API_KEY;
+      if (!apiKey) throw new Error("DATARJUST_API_KEY is not configured");
+
+      const response = await fetch("https://datarjust.com/api/afa", {
         method: "POST",
         headers: {
           "X-API-Key": apiKey,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          orders: [
-            { bundle_id: bundleId, recipient: phoneNumber.trim() },
-          ],
+          full_name: afaOrder.fullName,
+          phone: afaOrder.phoneNumber,
+          ghana_card: afaOrder.ghanaCard,
+          location: afaOrder.location,
         }),
       });
 
-      const data = await response.json().catch(() => ({}));
-      console.log("Datarjust AFA purchase response:", data);
+      const data = await response.json().catch(() => null);
+      console.log("Datarjust AFA response:", response.status, data);
+
+      const accepted =
+        response.ok &&
+        data !== null &&
+        !data.error &&
+        data.success !== false &&
+        !["error", "failed"].includes(String(data.status).toLowerCase());
 
       // If it goes through, change the status to processing
-      if (response.ok && (data.status === "success" || data.success || !data.error)) {
+      if (accepted) {
         afaOrder.status = "processing";
         afaOrder.providerResponse = data;
         await afaOrder.save();
@@ -165,11 +173,12 @@ export async function POST(request: Request) {
           { status: "processing" }
         ).catch(() => {});
       } else {
-        afaOrder.providerResponse = data;
+        // Left as "pending" so an admin can follow up
+        afaOrder.providerResponse = data ?? { httpStatus: response.status };
         await afaOrder.save();
       }
     } catch (providerError: any) {
-      console.error("Datarjust bulk-purchase API error:", providerError);
+      console.error("Datarjust AFA API error:", providerError);
     }
 
     // Create Transaction Log
